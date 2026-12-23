@@ -987,6 +987,19 @@
     }
     body.dark-theme .node-tooltip::after { background: #1D2622; border-color: var(--border); }
     body.dark-theme .bottom-nav { background: rgba(23, 31, 27, 0.95); }
+    .tree-v { position: relative; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .tree-v::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 30px; width: 3px; background: var(--border); }
+    .tv-group { font-size: 12px; font-weight: 900; color: var(--muted); text-transform: uppercase; margin-top: 6px; }
+    .tv-br { position: relative; background: var(--bg-card); border: 2px solid var(--border); border-radius: 18px; padding: 10px; }
+    .tv-br::before { content: ""; position: absolute; left: -15px; top: 24px; width: 13px; height: 3px; background: var(--c); }
+    .tv-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 900; margin-bottom: 8px; }
+    .tv-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tv-node, .tv-goal { font-family: inherit; color: var(--ink); background: var(--bg-soft); border: 2px solid transparent; border-radius: 12px; cursor: pointer; }
+    .tv-node { padding: 8px 4px; font-size: 11.5px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+    .tv-node i { width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; }
+    .tv-goal { font-size: 11.5px; font-weight: 800; padding: 3px 8px; white-space: nowrap; }
+    .tv-node.done { background: var(--ok-soft); }
+    .tv-node.on, .tv-goal.on { border-color: var(--orange); }
   </style>
 </head>
 <body>
@@ -1066,24 +1079,11 @@
           </button>
         </div>
         <div id="tree-graph-view">
-          <div id="tree-viewport" class="tree-card">
-            <div class="tree-dots-bg"></div>
-            <div id="tree-stage" class="tree-stage">
-              <svg id="tree-svg" class="tree-svg" viewBox="0 0 1120 680" aria-hidden="true"></svg>
-              <div id="tree-nodes-layer"></div>
-            </div>
-            <div class="tree-controls">
-              <button class="tree-ctrl-btn" type="button" onclick="zoomTree(0.18)" aria-label="Приблизить">+</button>
-              <button class="tree-ctrl-btn" type="button" onclick="zoomTree(-0.18)" aria-label="Отдалить">−</button>
-              <button class="tree-ctrl-btn" type="button" onclick="fitTreeView()" title="Вписать всё" aria-label="Центрировать">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-              </button>
-            </div>
-          </div>
+          <div id="tree-v" class="tree-v"></div>
           <div class="tree-legend">
             <span class="leg-item"><span class="leg-dot" style="background:var(--ok);"></span>Пройдено</span>
             <span class="leg-item"><span class="leg-dot" style="background:var(--orange);"></span>Твой маршрут</span>
-            <span class="leg-item"><span class="leg-dot" style="background:#9AA69F;"></span>Цель (скоро)</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#9AA69F;"></span>Цель</span>
           </div>
           <div id="tree-goal-bar" class="panel-card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <div style="min-width:0;">
@@ -1122,7 +1122,7 @@
           <div class="hero-card">
             <div class="hero-badge">Блиц-тренажёр</div>
             <h2 class="hero-title" style="font-size:21px;">5 случайных вопросов</h2>
-            <p class="hero-sub">Со всех 30 курсов • +50 XP за прохождение</p>
+            <p class="hero-sub">Со всех 33 курсов • +50 XP за прохождение</p>
             <button class="btn-primary" type="button" onclick="startBlitzQuiz()">
               <span>Запустить блиц</span>
             </button>
@@ -1294,8 +1294,11 @@
       { id: 'dev',      name: 'Разработчик', desc: 'Худи, очки и звук', unlocked: true },
       { id: 'engineer', name: 'Инженер',     desc: 'Визор и молния',    unlocked: true }
     ];
-    const DIRECTIONS = ['Все', 'Информатика & IT', 'Электроэнергетика', 'Математика', 'Физика'];
-    const LEARN_DIRS = ['Информатика & IT', 'Электроэнергетика', 'Физика', 'Математика'];
+    const LEARN_DIRS = [
+      'Математика и логика', 'Физика', 'Химия', 'Биология и генетика', 'Философия и общество',
+      'Техника и IT', 'Математика и данные', 'Медицина и биосфера', 'Материалы и химтехнологии', 'Человек и среда', 'Искусство'
+    ];
+    const DIRECTIONS = ['Все'].concat(LEARN_DIRS);
     const DIR_META = {
       'Обзор': {
         short: 'Обзор',
@@ -2921,6 +2924,7 @@
   }
 ];
     /* RPG SKILL TREE GRAPH */
+    COURSES.push(...[{"id":10,"dir":"Материалы и химтехнологии","title":"Полимеры","tag":"Материалы","scenes":[{"h":"Длинные цепи","v":"мономер → полимер","t":"Полимер состоит из длинных цепей повторяющихся звеньев. Из этилена получают полиэтилен."},{"h":"Две породы пластика","v":"термопласт / реактопласт","t":"Термопласты размягчаются при нагреве снова и снова. В реактопластах цепи сшиты, и расплавить их повторно нельзя."},{"h":"Резина","v":"каучук + сера","t":"При вулканизации сера соединяет цепи каучука мостиками, и материал становится упругим и прочным."}],"quizzes":[{"q":"Что такое мономер?","opts":["Малая молекула, из звеньев которой строят цепь","Готовая сшитая сеть из многих цепей","Добавка, придающая пластику цвет"],"ans":0,"exp":"Мономеры соединяются в длинные цепи."},{"q":"Почему реактопласт нельзя переплавить?","opts":["Его цепи сшиты химическими связями","Его цепи слишком короткие и лёгкие","В нём совсем не остаётся углерода"],"ans":0,"exp":"Сшитая сеть не может снова потечь."},{"q":"Что делает сера при вулканизации?","opts":["Связывает цепи каучука мостиками","Разрезает цепи каучука на части","Растворяет каучук до жидкости"],"ans":0,"exp":"Мостики не дают цепям скользить."}]},{"id":11,"dir":"Материалы и химтехнологии","title":"Катализаторы","tag":"Химтех","scenes":[{"h":"Обходной путь","v":"Ea ↓","t":"Катализатор даёт реакции путь с меньшей энергией активации и сам в итоге не расходуется."},{"h":"Равновесие на месте","v":"быстрее, но не больше","t":"Он ускоряет прямую и обратную реакции, поэтому равновесие не сдвигает, а лишь помогает быстрее его достичь."},{"h":"Где это нужно","v":"N₂ + 3H₂ ⇌ 2NH₃","t":"Аммиак получают на железном катализаторе, а выхлоп автомобиля очищают платина, палладий и родий."}],"quizzes":[{"q":"Как катализатор ускоряет реакцию?","opts":["Снижает энергию активации","Повышает температуру смеси","Увеличивает массу реагентов"],"ans":0,"exp":"Барьер становится ниже."},{"q":"Что происходит с равновесием?","opts":["Достигается быстрее, но не сдвигается","Всегда сдвигается в сторону продуктов","Пропадает, и реакция идёт до конца"],"ans":0,"exp":"Обе реакции ускоряются одинаково."},{"q":"Какой катализатор используют для синтеза аммиака?","opts":["На основе железа","На основе свинца","На основе натрия"],"ans":0,"exp":"Это процесс Габера — Боша."}]},{"id":32,"dir":"Материалы и химтехнологии","title":"Сталь и сплавы","tag":"Металлы","scenes":[{"h":"Железо и углерод","v":"Fe + C","t":"Сталь — это сплав железа с углеродом, обычно до двух процентов. Даже малая его доля сильно меняет прочность."},{"h":"Нержавейка","v":"Cr ≥ 10,5%","t":"Хром образует на поверхности тонкую оксидную плёнку, которая защищает металл и восстанавливается после царапин."},{"h":"Закалка и отпуск","v":"нагрев → охлаждение","t":"Быстрое охлаждение делает сталь твёрдой, но хрупкой. Мягкий повторный нагрев снижает хрупкость."}],"quizzes":[{"q":"Из чего в основе состоит сталь?","opts":["Железо и углерод","Медь и олово","Алюминий и магний"],"ans":0,"exp":"Медь с оловом дают бронзу."},{"q":"Что защищает нержавеющую сталь?","opts":["Оксидная плёнка хрома","Слой краски на заводе","Плёнка машинного масла"],"ans":0,"exp":"Плёнка восстанавливается сама."},{"q":"Зачем нужен отпуск после закалки?","opts":["Чтобы снизить хрупкость","Чтобы убрать всё железо","Чтобы повысить хрупкость"],"ans":0,"exp":"Металл становится вязче."}]}]);
     const SKILL_NODES = [
       { id: 'intro',     type: 'intro',  x: 490, y: 74,  label: 'Обзор: Гит',           dir: 'Обзор',             requires: [], desc: 'Короткий гид по приложению. От него расходятся все четыре базовые ветки.' },
       /* Branch 1: IT */
@@ -3042,8 +3046,8 @@
       query: '',
       onlyBookmarks: false,
       goalId: getNode(savedGoalRaw) ? savedGoalRaw : '',
-      completed: Array.from(new Set(migratedCompleted.filter(x => Number.isInteger(x) && x >= 0 && x < COURSES.length))),
-      bookmarks: Array.from(new Set(migratedBookmarks.filter(x => Number.isInteger(x) && x >= 0 && x < COURSES.length))),
+      completed: Array.from(new Set(migratedCompleted.filter(x => Number.isInteger(x) && COURSES.some(c => c.id === x)))),
+      bookmarks: Array.from(new Set(migratedBookmarks.filter(x => Number.isInteger(x) && COURSES.some(c => c.id === x)))),
       introDone: readStorage('v231_intro_done', readStorage('v229_intro_done', '0')) === '1',
       blitzDone: clampNum(readStorage('v231_blitz_done', '0'), 0, 9999, 0),
       quizBest: readStorageJSON('v231_quiz_best', {}),
@@ -3417,18 +3421,7 @@
       if (!stage) return;
       stage.style.transform = 'translate(' + treeView.tx.toFixed(1) + 'px, ' + treeView.ty.toFixed(1) + 'px) scale(' + treeView.scale.toFixed(3) + ')';
     }
-    function fitTreeView() {
-      const vpEl = document.getElementById('tree-viewport');
-      if (!vpEl) return;
-      const r = vpEl.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const sx = r.width / 1120;
-      const sy = r.height / 680;
-      treeView.scale = Math.max(treeView.minScale, Math.min(0.95, Math.min(sx, sy) * 0.96));
-      treeView.tx = (r.width - 1120 * treeView.scale) / 2;
-      treeView.ty = (r.height - 680 * treeView.scale) / 2;
-      applyTreeTransform();
-    }
+    function fitTreeView() {}
     function zoomTree(delta) {
       const vpEl = document.getElementById('tree-viewport');
       if (!vpEl) return;
@@ -3476,58 +3469,25 @@
       }, { passive: false });
     }
     function renderSkillTree() {
-      initTreePan();
-      const svgEl = document.getElementById('tree-svg');
-      const layer = document.getElementById('tree-nodes-layer');
-      if (!svgEl || !layer) return;
-      const pathSet = new Set(state.goalId ? collectPathIds(state.goalId) : []);
-      const hasGoal = pathSet.size > 0;
-      /* Edges */
-      const edges = [];
-      SKILL_NODES.forEach(n => {
-        (n.requires || []).forEach(rid => {
-          const src = getNode(rid);
-          if (!src) return;
-          const midY = (src.y + n.y) / 2;
-          const d = 'M ' + src.x + ' ' + src.y + ' C ' + src.x + ' ' + midY + ', ' + n.x + ' ' + midY + ', ' + n.x + ' ' + n.y;
-          const isEdgeDone = isNodeDone(src) && isNodeDone(n);
-          const isOnGoal = hasGoal && pathSet.has(src.id) && pathSet.has(n.id);
-          let cls = 'tree-edge';
-          if (isOnGoal) cls += ' goal';
-          if (isEdgeDone) cls += ' done';
-          edges.push('<path class="' + cls + '" d="' + d + '" />');
-        });
-      });
-      svgEl.innerHTML = edges.join('');
-      /* Nodes */
-      layer.innerHTML = SKILL_NODES.map((n, i) => {
-        const m = DIR_META[n.dir] || DIR_META['Цель'];
-        const done = isNodeDone(n);
-        const isGoal = state.goalId === n.id;
-        const onPath = hasGoal && pathSet.has(n.id);
-        const dimmed = hasGoal && !onPath;
-        let cls = 'tree-node';
-        if (n.type === 'goal') cls += ' goal-node';
-        if (done) cls += ' done';
-        else if (n.type === 'goal') cls += ' locked';
-        if (onPath) cls += ' on-path';
-        if (isGoal) cls += ' is-goal';
-        if (dimmed) cls += ' dimmed';
-        let badgeHtml = '';
-        if (isGoal) badgeHtml = '<span class="tree-node-badge goal">Цель</span>';
-        else if (n.type === 'goal') {
-          const gp = getGoalProgress(n);
-          badgeHtml = '<span class="tree-node-badge">' + gp.done + '/' + gp.total + '</span>';
-        }
-        const iconHtml = done ? ICONS.check : (n.type === 'goal' ? ICONS.lock : m.icon);
-        return (
-          '<button class="' + cls + '" type="button" style="left:' + n.x + 'px;top:' + n.y + 'px;" onclick="openSkillNodeIdx(' + i + ')">' +
-            '<div class="tree-node-orb" style="--node-bg:' + m.nodeBg + ';--node-dark:' + m.nodeDark + ';">' +
-              iconHtml + badgeHtml +
-            '</div>' +
-            '<div class="tree-node-label">' + esc(n.label) + '</div>' +
-          '</button>'
-        );
+      const host = document.getElementById('tree-v');
+      if (!host) return;
+      const path = new Set(state.goalId ? collectPathIds(state.goalId) : []);
+      const cls = (n, base) => base + (isNodeDone(n) ? ' done' : '') + (path.has(n.id) ? ' on' : '');
+      const groups = { 'Математика и логика': 'Фундаментальные науки', 'Техника и IT': 'Прикладные науки', 'Искусство': 'Искусство' };
+      host.innerHTML = LEARN_DIRS.map(dir => {
+        const m = DIR_META[dir];
+        const nodes = SKILL_NODES.filter(n => n.dir === dir);
+        const goal = nodes.find(n => n.type === 'goal');
+        const courses = nodes.filter(n => n.type === 'course');
+        const gp = goal ? getGoalProgress(goal) : { done: courses.filter(isNodeDone).length, total: courses.length };
+        const open = n => 'onclick="openSkillNodeIdx(' + SKILL_NODES.indexOf(n) + ')"';
+        const count = gp.done + '/' + gp.total;
+        return (groups[dir] ? '<div class="tv-group">' + groups[dir] + '</div>' : '') +
+          '<div class="tv-br" style="--c:' + m.nodeBg + '"><div class="tv-head"><span>' + esc(dir) + '</span>' +
+          (goal ? '<button type="button" class="' + cls(goal, 'tv-goal') + '" ' + open(goal) + '>Цель ' + count + '</button>' : '<span>' + count + '</span>') +
+          '</div><div class="tv-row">' + courses.map(n =>
+            '<button type="button" class="' + cls(n, 'tv-node') + '" ' + open(n) + '><i>' + (isNodeDone(n) ? ICONS.check : m.icon) + '</i>' + esc(n.label) + '</button>'
+          ).join('') + '</div></div>';
       }).join('');
       const gn = getNode(state.goalId);
       const nameEl = document.getElementById('tree-goal-name');
@@ -4346,6 +4306,14 @@
       launchQuiz(pool.slice(0, 5), { type: 'blitz', title: 'Блиц-тренировка' });
     }
     function launchQuiz(list, ctx) {
+      list = list.map(q => {
+        const order = q.opts.map((_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+        return { ...q, opts: order.map(i => q.opts[i]), ans: order.indexOf(q.ans) };
+      });
       stopAllAudio(); clearInterval(vp.timer); vp.timer = null; vp.playing = false; vp.course = null;
       vp.quizList = list; vp.quizContext = ctx; vp.quizIdx = 0; vp.quizScore = 0;
       vp.quizAnswered = false; vp.quizMarks = list.map(() => '');
@@ -4448,11 +4416,6 @@
         if (e.key === 'ArrowLeft') seekDelta(-5);
       }
     });
-    const LEARN_DIRS = [
-      'Математика и логика', 'Физика', 'Химия', 'Биология и генетика', 'Философия и общество',
-      'Техника и IT', 'Математика и данные', 'Медицина и биосфера', 'Человек и среда', 'Искусство'
-    ];
-    const DIRECTIONS = ['Все'].concat(LEARN_DIRS);
     DIR_META['Математика и логика'] = {
       short: 'Математика', nodeBg: '#1F9A75', nodeDark: '#147154',
       subtitle: 'Линал • Матанализ • Байес',
@@ -4503,6 +4466,7 @@
       subtitle: 'Композиция • Монтаж • Форма',
       icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><circle cx="15" cy="10" r="1.5" fill="currentColor"/><path d="M8.5 15a4 4 0 0 0 7 0"/></svg>'
     };
+    DIR_META['Материалы и химтехнологии'] = { short: 'Материалы', nodeBg: '#64748B', nodeDark: '#475569', subtitle: 'Полимеры • Катализ • Сталь', icon: DIR_META['Химия'].icon };
     SKILL_NODES.length = 0;
     const FUND_COLS = [
       { id: 'c6',  cid: 6,  x: 130, label: 'Матрицы',      dir: 'Математика и логика' },
@@ -4516,18 +4480,28 @@
       const c = COURSES.find(x => x.id === fc.cid);
       const siblings = COURSES.filter(x => x.dir === fc.dir && x.id !== fc.cid);
       SKILL_NODES.push({ id: fc.id, type: 'course', courseId: fc.cid, x: fc.x, y: 195, label: fc.label, dir: fc.dir, requires: ['intro'] });
-      SKILL_NODES.push({ id: 'c' + siblings[0].id, type: 'course', courseId: siblings[0].id, x: fc.x, y: 315, label: siblings[0].title.slice(0, 16), dir: fc.dir, requires: [fc.id] });
-      SKILL_NODES.push({ id: 'c' + siblings[1].id, type: 'course', courseId: siblings[1].id, x: fc.x, y: 435, label: siblings[1].title.slice(0, 16), dir: fc.dir, requires: ['c' + siblings[0].id] });
+      SKILL_NODES.push({ id: 'c' + siblings[0].id, type: 'course', courseId: siblings[0].id, x: fc.x, y: 315, label: siblings[0].title, dir: fc.dir, requires: [fc.id] });
+      SKILL_NODES.push({ id: 'c' + siblings[1].id, type: 'course', courseId: siblings[1].id, x: fc.x, y: 435, label: siblings[1].title, dir: fc.dir, requires: ['c' + siblings[0].id] });
+    });
+    ['Техника и IT','Математика и данные','Медицина и биосфера','Материалы и химтехнологии','Человек и среда','Искусство'].forEach(dir => {
+      let prev = 'intro';
+      COURSES.filter(c => c.dir === dir).forEach(c => {
+        SKILL_NODES.push({ id: 'c' + c.id, type: 'course', courseId: c.id, label: c.title, dir: dir, requires: [prev] });
+        prev = 'c' + c.id;
+      });
     });
     const APP_NODES = [
       { id: 'app_tech', x: 170,  y: 590, label: 'Техника и IT',    dir: 'Техника и IT',        requires: ['c6', 'c3', 'c2', 'c1', 'c5'] },
       { id: 'app_data', x: 395,  y: 590, label: 'Данные и ML',     dir: 'Математика и данные', requires: ['c6', 'c8', 'c0', 'c21', 'c22'] },
       { id: 'app_med',  x: 620,  y: 590, label: 'Мед и биосфера',  dir: 'Медицина и биосфера',  requires: ['c12', 'c15', 'c23', 'c24', 'c25'] },
+      { id: 'app_mat', label: 'Материалы', dir: 'Материалы и химтехнологии', requires: ['c12', 'c10', 'c11', 'c32'] },
       { id: 'app_env',  x: 845,  y: 590, label: 'Человек и среда', dir: 'Человек и среда',     requires: ['c15', 'c18', 'c26', 'c27', 'c28'] },
       { id: 'app_art',  x: 1040, y: 590, label: 'Искусство',       dir: 'Искусство',           requires: ['c18', 'c29', 'c30', 'c31'] }
     ];
     APP_NODES.forEach(an => SKILL_NODES.push({ id: an.id, type: 'goal', x: an.x, y: an.y, label: an.label, dir: an.dir, requires: an.requires, soon: false, desc: 'Прикладное направление: открой все 3 урока раздела и базу фундамента.' }));
-    QUICK_GOALS.splice(0, QUICK_GOALS.length, 'app_tech', 'app_data', 'app_med', 'app_env', 'app_art');
+    QUICK_GOALS.splice(0, QUICK_GOALS.length, 'app_tech', 'app_data', 'app_med', 'app_mat', 'app_env', 'app_art');
+    // цель восстанавливается после того, как построено новое дерево
+    state.goalId = getNode(savedGoalRaw) ? savedGoalRaw : '';
     const savedTheme = readStorage('v233_theme', 'light');
     if (savedTheme === 'dark') document.body.classList.add('dark-theme');
     function syncThemeIcon() {
