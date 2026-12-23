@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Гит — Дерево навыков (ver.233)</title>
+  <title>Гит — Дерево навыков (ver.234)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;680&amp;family=Nunito:wght@600;680;800;900&amp;display=swap" rel="stylesheet" />
@@ -1000,6 +1000,54 @@
     .tv-goal { font-size: 11.5px; font-weight: 800; padding: 3px 8px; white-space: nowrap; }
     .tv-node.done { background: var(--ok-soft); }
     .tv-node.on, .tv-goal.on { border-color: var(--orange); }
+    .radial-wrap {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(36, 155, 139, 0.11), transparent 62%),
+        var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      padding: 10px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .radial-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: manipulation;
+    }
+    .radial-ring {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 6;
+      opacity: 0.7;
+    }
+    .radial-edge {
+      fill: none;
+      stroke: var(--lip);
+      stroke-width: 2.4;
+      stroke-linecap: round;
+    }
+    .radial-edge.done { stroke: var(--ok); stroke-width: 3; }
+    .radial-edge.on { stroke: var(--orange); stroke-width: 3.2; }
+    .radial-node { cursor: pointer; }
+    .radial-node circle {
+      stroke: #FFFFFF;
+      stroke-width: 2.5;
+      transition: transform 0.14s ease;
+    }
+    .radial-node.done circle { fill: var(--ok); }
+    .radial-node.on circle { stroke: var(--orange); stroke-width: 4; }
+    .radial-node text {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 900;
+      fill: var(--ink);
+      text-anchor: middle;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -1079,7 +1127,10 @@
           </button>
         </div>
         <div id="tree-graph-view">
-          <div id="tree-v" class="tree-v"></div>
+          <div class="radial-wrap">
+            <svg id="radial-tree-svg" class="radial-svg" viewBox="0 0 420 420" aria-label="Круглое дерево навыков"></svg>
+          </div>
+          <div id="tree-v" class="tree-v hidden"></div>
           <div class="tree-legend">
             <span class="leg-item"><span class="leg-dot" style="background:var(--ok);"></span>Пройдено</span>
             <span class="leg-item"><span class="leg-dot" style="background:var(--orange);"></span>Твой маршрут</span>
@@ -1179,7 +1230,7 @@
           <div id="chat-list"></div>
         </div>
         <div class="panel-card" style="display:flex;flex-direction:column;gap:9px;">
-          <h3 class="panel-title" style="margin:0;"><span>Настройки</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">ver.233 • Стиль 1</span></h3>
+          <h3 class="panel-title" style="margin:0;"><span>Настройки</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">ver.234 • Стиль 1</span></h3>
           <button class="btn-secondary" type="button" style="width:100%;" onclick="openVoiceSettingsGlobal()">Настроить озвучку (MP3 / голос)</button>
           <button id="reset-btn" class="btn-danger-ghost" type="button" style="width:100%;" onclick="handleResetProgress()">Сбросить прогресс</button>
         </div>
@@ -4397,7 +4448,7 @@
     function nextQuizStep() { vp.quizIdx += 1; vp.quizAnswered = false; renderQuizStep(); }
     window.addEventListener('resize', () => {
       if (state.tab === 'home' && state.goalId) drawTrackPath();
-      if (state.tab === 'tree' && state.treeMode === 'graph') fitTreeView();
+      if (state.tab === 'tree' && state.treeMode === 'graph') renderRadialTree();
     });
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
@@ -4515,6 +4566,95 @@
       showToast(document.body.classList.contains('dark-theme') ? 'Тёмная тема' : 'Светлая тема');
     }
     syncThemeIcon();
+    COURSES.push({"id": 33, "dir": "Искусство", "title": "Вайбкод дизайн", "tag": "AI + UI", "scenes": [{"audio": "audio/c33-0.mp3", "h": "Промпт вместо холста", "v": "Intent → Diff → UI", "t": "Вайбкод дизайн — это когда ты задаёшь настроение, сетку и логику через ИИ, но всё равно отвечаешь за вкус и композицию."}, {"audio": "audio/c33-1.mp3", "h": "Контраст и воздух", "v": "60 / 30 / 10", "t": "Нейросеть легко делает шум. Твоя задача — вычистить лишние тени, оставить контраст и читаемые отступы."}, {"audio": "audio/c33-2.mp3", "h": "Итерации как коммиты", "v": "Patch → Check → Keep", "t": "Не проси переписать всё с нуля: меняй один компонент за патч и смотри, не разъехалась ли мобилка."}], "quizzes": [{"q": "Что главное в вайбкод-дизайне на стыке ИИ и искусства?", "opts": ["Принять первый сгенерированный вариант без правок", "Сочетать быструю генерацию с контролем композиции и патчей", "Полностью отказаться от типографики"], "ans": 1, "exp": "ИИ ускоряет черновик, а вкус, сетка и проверка на реальном экране остаются за тобой."}]});
+    SKILL_NODES.push({
+      id: 'goal_vibecode',
+      type: 'goal',
+      label: 'Вайбкод дизайн',
+      dir: 'Искусство',
+      requires: ['c0', 'c29', 'c30', 'c31'],
+      soon: false,
+      desc: 'Пересечение ИИ (нейросети) и Искусства: быстрая генерация интерфейсов с контролем сетки, цвета и патчей.'
+    });
+    if (!QUICK_GOALS.includes('goal_vibecode')) QUICK_GOALS.unshift('goal_vibecode');
+    function renderRadialTree() {
+      const svg = document.getElementById('radial-tree-svg');
+      if (!svg) return;
+      const cx = 210, cy = 210;
+      const pathSet = new Set(state.goalId ? collectPathIds(state.goalId) : []);
+      const branches = [
+        { id: 'c6',  label: 'Матем.',   dir: 'Математика и логика', angle: -90 },
+        { id: 'c3',  label: 'Физика',   dir: 'Физика',              angle: -38 },
+        { id: 'c12', label: 'Химия',    dir: 'Химия',               angle: 14 },
+        { id: 'c15', label: 'Био',      dir: 'Биология и генетика', angle: 66 },
+        { id: 'c18', label: 'Филос.',   dir: 'Философия и общество',angle: 118 },
+        { id: 'c29', label: 'Искусство',dir: 'Искусство',           angle: 170 },
+        { id: 'c0',  label: 'ИИ / ML',  dir: 'Математика и данные', angle: 222 }
+      ];
+      const rInner = 88, rOuter = 152;
+      const pts = {};
+      branches.forEach(b => {
+        const rad = b.angle * Math.PI / 180;
+        pts[b.id] = { x: cx + Math.cos(rad) * rInner, y: cy + Math.sin(rad) * rInner, ...b };
+      });
+      const vibeRad = -145 * Math.PI / 180;
+      const vibePt = { id: 'goal_vibecode', label: 'Вайбкод дизайн', x: cx + Math.cos(vibeRad) * rOuter, y: cy + Math.sin(vibeRad) * rOuter };
+      const rings = [60, 118, 174].map(r => '<circle class="radial-ring" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>').join('');
+      const edges = [];
+      branches.forEach(b => {
+        const p = pts[b.id];
+        const isOn = pathSet.has(b.id) && pathSet.has('intro');
+        edges.push('<line class="radial-edge ' + (isOn ? 'on' : '') + '" x1="' + cx + '" y1="' + cy + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '"/>');
+      });
+      // Cross intersections to VibeCode Design (Art + AI/ML)
+      ['c29', 'c0'].forEach(srcId => {
+        const p = pts[srcId];
+        const isOn = state.goalId === 'goal_vibecode' || (pathSet.has(srcId) && pathSet.has('goal_vibecode'));
+        edges.push('<path class="radial-edge ' + (isOn ? 'on' : '') + '" d="M ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ' Q ' + cx + ' ' + cy + ' ' + vibePt.x.toFixed(1) + ' ' + vibePt.y.toFixed(1) + '"/>');
+      });
+      const nodesHtml = branches.map(b => {
+        const p = pts[b.id];
+        const m = DIR_META[b.dir] || DIR_META['Обзор'];
+        const nObj = getNode(b.id);
+        const idx = SKILL_NODES.indexOf(nObj);
+        const done = nObj && isNodeDone(nObj);
+        const on = pathSet.has(b.id);
+        return '<g class="radial-node ' + (done ? 'done' : '') + ' ' + (on ? 'on' : '') + '" onclick="openSkillNodeIdx(' + idx + ')">' +
+          '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="20" fill="' + m.nodeBg + '"/>' +
+          '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 34).toFixed(1) + '">' + esc(b.label) + '</text>' +
+        '</g>';
+      }).join('');
+      const vibeIdx = SKILL_NODES.findIndex(n => n.id === 'goal_vibecode');
+      const vibeOn = state.goalId === 'goal_vibecode';
+      const vibeHtml = '<g class="radial-node ' + (vibeOn ? 'on' : '') + '" onclick="openSkillNodeIdx(' + vibeIdx + ')">' +
+        '<circle cx="' + vibePt.x.toFixed(1) + '" cy="' + vibePt.y.toFixed(1) + '" r="24" fill="#EE8336"/>' +
+        '<text x="' + vibePt.x.toFixed(1) + '" y="' + (vibePt.y + 39).toFixed(1) + '">Вайбкод UI</text>' +
+      '</g>';
+      const centerHtml = '<g class="radial-node" onclick="openIntro()">' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="26" fill="#249B8B"/>' +
+        '<text x="' + cx + '" y="' + (cy + 4).toFixed(1) + '" fill="#FFFFFF">Гит</text>' +
+      '</g>';
+      svg.innerHTML = rings + edges.join('') + nodesHtml + vibeHtml + centerHtml;
+    }
+    const _origRenderSkillTree = renderSkillTree;
+    renderSkillTree = function() {
+      _origRenderSkillTree();
+      renderRadialTree();
+    };
+    // Restore classic stepped path on Home even if no goal is picked yet
+    const _origRenderHome = renderHome;
+    renderHome = function() {
+      _origRenderHome();
+      const trackHost = document.getElementById('track-map');
+      const fallbackHost = document.getElementById('home-dirs-fallback');
+      if (!state.goalId && trackHost && fallbackHost) {
+        const defaultIds = ['intro', 'c6', 'c3', 'c0', 'c29', 'goal_vibecode'];
+        fallbackHost.classList.add('hidden');
+        trackHost.classList.remove('hidden');
+        renderGoalTrackMap(defaultIds);
+      }
+    };
+    renderHome();
     applySkinToDOM();
     updateProgressBadges();
     renderHome();
