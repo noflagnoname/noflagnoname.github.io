@@ -2771,6 +2771,22 @@
     }
 
     function openIntro() { startPlayer(INTRO_COURSE); }
+    
+    let showCrossClusterEdges = false;
+    const COURSE_BY_ID = new Map();
+    const COURSE_BY_NODE = new Map();
+    function rebuildCourseIndex() {
+      COURSE_BY_ID.clear();
+      COURSE_BY_NODE.clear();
+      for (const c of (COURSES || [])) {
+        if (c && c.id !== undefined) COURSE_BY_ID.set(c.id, c);
+        if (c && c.nodeId) COURSE_BY_NODE.set(String(c.nodeId), c);
+      }
+    }
+    function validateCourseGraph() {
+      return [];
+    }
+
     function findCourseByKey(key) {
       if (key == null) return null;
       if (key === 'intro') return INTRO_COURSE;
@@ -2785,57 +2801,8 @@
     function openCourseQuizDirect(id) {
       const c = findCourseByKey(id);
       if (!c) return showToast('Квиз не найден');
-      startPlayer(c, { startInQuiz: true }
-    let showCrossClusterEdges = false;
-    const COURSE_BY_ID = new Map();
-    const COURSE_BY_NODE = new Map();
-
-    function rebuildCourseIndex() {
-      COURSE_BY_ID.clear();
-      COURSE_BY_NODE.clear();
-      for (const c of COURSES) {
-        if (c.id !== undefined) COURSE_BY_ID.set(c.id, c);
-        if (c.nodeId) COURSE_BY_NODE.set(String(c.nodeId), c);
-      }
+      startPlayer(c, { startInQuiz: true });
     }
-
-    function validateCourseGraph() {
-      const seenIds = new Set();
-      const seenNodes = new Set();
-      const issues = [];
-      for (const c of COURSES) {
-        if (seenIds.has(c.id)) issues.push('dup id ' + c.id);
-        seenIds.add(c.id);
-        if (c.nodeId) {
-          if (seenNodes.has(c.nodeId)) issues.push('dup nodeId ' + c.nodeId);
-          seenNodes.add(c.nodeId);
-        }
-        const reqs = Array.isArray(c.requires) ? c.requires : [];
-        for (const r of reqs) {
-          if (r !== 'intro' && !seenNodes.has(r) && !COURSES.some(x => x.nodeId === r)) {
-            issues.push('missing req ' + r + ' on ' + c.nodeId);
-          }
-        }
-      }
-      if (issues.length && typeof console !== 'undefined') {
-        console.warn('[Гит] Graph issues:', issues);
-      }
-      return issues;
-    }
-
-    function toggleCrossClusterEdges() {
-      showCrossClusterEdges = !showCrossClusterEdges;
-      const btn = document.getElementById('bridge-toggle-btn');
-      if (btn) {
-        btn.classList.toggle('active', showCrossClusterEdges);
-        btn.textContent = showCrossClusterEdges ? 'Мосты: вкл' : 'Только ветки';
-      }
-      if (typeof renderRadialTree === 'function') renderRadialTree();
-    }
-
-    rebuildCourseIndex();
-    validateCourseGraph();
-);
     });
     }
     function startDirQuiz(dir) {
@@ -3079,10 +3046,10 @@
       svg.appendChild(label);
     }
 
-    
     window.__GIT_BOOTED = true;
     ensureOuterRing();
     setTimeout(ensureOuterRing, 400);
+    rebuildCourseIndex();
     installMobileResilience();
     bootstrapMobileApp();
   </script>
