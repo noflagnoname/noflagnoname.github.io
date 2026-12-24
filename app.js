@@ -453,7 +453,7 @@
  radialRafId = 0;
  const stage = document.getElementById('radial-stage');
  if (!stage) return;
- stage.style.transform = 'translate3d(' + radialView.tx.toFixed(1) + 'px, ' + radialView.ty.toFixed(1) + 'px, 0) scale(' + radialView.scale.toFixed(3) + ')';
+ stage.classList.toggle('far', radialView.scale < 0.6); stage.style.transform = 'translate3d(' + radialView.tx.toFixed(1) + 'px, ' + radialView.ty.toFixed(1) + 'px, 0) scale(' + radialView.scale.toFixed(3) + ')';
  });
  }
  function fitRadialView() {
@@ -591,6 +591,12 @@
  const svg = document.getElementById('radial-tree-svg');
  if (!svg) return;
  const cx = 600, cy = 600;
+      // междисциплинарные темы: ровное внешнее кольцо
+      SKILL_NODES.filter(n => n.type === 'combo').forEach((n, i, all) => {
+        const ang = (-90 + (i + 0.5) * 360 / all.length) * Math.PI / 180;
+        n.x = cx + Math.cos(ang) * 578; n.y = cy + Math.sin(ang) * 578;
+      });
+
  const pathSet = new Set(state.goalId ? collectPathIds(state.goalId) : []);
  const hasGoal = pathSet.size > 0;
 
@@ -1531,6 +1537,8 @@ const GIT_FALLBACK_IMG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.or
 
  
 function ensureOuterRing() {
+  return; // кольцо и подпись накладывались на узлы
+
  const svg = document.getElementById('radial-tree-svg');
  if (!svg) return;
  if (svg.querySelector('#git-outer-ring')) return;
@@ -1777,7 +1785,7 @@ function ensureOuterRing() {
  const allBtn = document.getElementById('home-all-courses-btn');
  if (allBtn) allBtn.textContent = 'Все ' + total + ' →';
  const treeSub = document.getElementById('tree-page-sub');
- if (treeSub) treeSub.textContent = total + ' тем: 7 направлений, 7 целей на стыке и 20 междисциплинарных';
+ if (treeSub) treeSub.textContent = total + ' тем: ' + COURSES.filter(c => CORE_DIRS.includes(c.dir)).length + ' по направлениям, ' + SKILL_NODES.filter(n => n.type === 'bridge').length + ' целей на стыке и ' + SKILL_NODES.filter(n => n.type === 'combo').length + ' междисциплинарных';
  const qSub = document.getElementById('quiz-hero-sub');
  if (qSub) qSub.textContent = 'Со всех ' + total + ' курсов • +50 XP за прохождение';
  const stDone = document.getElementById('st-done');
@@ -2174,24 +2182,45 @@ function onGlossarySearch(val) {
  renderGlossary();
 }
 
+let glossaryDir = 'Все';
+function glossaryDirOf(item) {
+  const c = COURSES.find(x => x.id === item.courseId);
+  return c ? c.dir : 'Прочее';
+}
+function setGlossaryDir(i) {
+  glossaryDir = ['Все', ...new Set((window.GLOSSARY || []).map(glossaryDirOf))][i] || 'Все';
+  renderGlossary();
+}
 function renderGlossary() {
- const host = document.getElementById('glossary-list');
- const sub = document.getElementById('glossary-sub');
- const list = Array.isArray(window.GLOSSARY) ? window.GLOSSARY : [];
- if (sub) sub.textContent = list.length + ' терминов из видеолекций с быстрым разбором';
- if (!host) return;
- const filtered = glossaryQuery
- ? list.filter(item => (item.term + ' ' + item.cat + ' ' + item.desc + ' ' + (item.courseTitle || '')).toLowerCase().includes(glossaryQuery))
- : list.slice(0, 80);
- if (!filtered.length) {
- host.innerHTML = '<div class="panel-card empty-box">Термин не найден. Попробуй другой запрос.</div>';
- return;
- }
- host.innerHTML = filtered.map(item => {
+  const host = document.getElementById('glossary-list');
+  const sub = document.getElementById('glossary-sub');
+  const list = Array.isArray(window.GLOSSARY) ? window.GLOSSARY : [];
+  if (!host) return;
+  let chips = document.getElementById('glossary-chips');
+  if (!chips) {
+    chips = document.createElement('div');
+    chips.id = 'glossary-chips';
+    host.before(chips);
+  }
+  chips.innerHTML = ['Все', ...new Set(list.map(glossaryDirOf))].map((d, i) =>
+    '<button type="button" class="gl-chip' + (d === glossaryDir ? ' active' : '') + '" onclick="setGlossaryDir(' + i + ')">' + esc((DIR_META[d] && DIR_META[d].short) || d) + '</button>').join('');
+  const filtered = list
+    .filter(item => glossaryDir === 'Все' || glossaryDirOf(item) === glossaryDir)
+    .filter(item => (item.term + ' ' + item.cat + ' ' + item.desc + ' ' + (item.courseTitle || '')).toLowerCase().includes(glossaryQuery))
+    .sort((x, y) => x.term.localeCompare(y.term, 'ru'));
+  if (sub) sub.textContent = 'Терминов: ' + filtered.length + ' из ' + list.length + ', по алфавиту';
+  if (!filtered.length) {
+    host.innerHTML = '<div class="panel-card empty-box">Термин не найден. Попробуй другой запрос.</div>';
+    return;
+  }
+  let letter = '';
+  host.innerHTML = filtered.map(item => {
+    const first = item.term.charAt(0).toUpperCase();
+    const head = first !== letter ? '<div class="gl-letter">' + esc(letter = first) + '</div>' : '';
  const srcBtn = item.courseId != null
  ? '<button type="button" class="glossary-src" onclick="openCourse(' + item.courseId + ')">Урок: ' + esc(item.courseTitle || '') + ' →</button>'
  : '';
- return '<div class="glossary-card">' +
+ return head + '<div class="glossary-card">' +
  '<div class="glossary-top"><div class="glossary-term">' + esc(item.term) + '</div><span class="glossary-cat">' + esc(item.cat || 'Термин') + '</span></div>' +
  '<div class="glossary-desc">' + esc(item.desc) + '</div>' +
  srcBtn +
@@ -2285,12 +2314,12 @@ function exitSubjectMode() {
 const V8_SKINS = [
  { id: 'classic', asset: 'classic', name: 'Классик', desc: 'Базовый вид', unlockDir: null },
  { id: 'explorer', asset: 'explorer', name: 'Экспедитор', desc: 'Стартовый исследователь', unlockDir: null },
- { id: 'math', asset: 'dev', name: 'Аналитик', desc: 'Пройди всю Математику', unlockDir: 'Математика и логика' },
+ { id: 'math', asset: 'math', name: 'Аналитик', desc: 'Пройди всю Математику', unlockDir: 'Математика и логика' },
  { id: 'physicist', asset: 'engineer', name: 'Тесла-Гит', desc: 'Пройди всю Физику', unlockDir: 'Физика' },
- { id: 'chemist', asset: 'explorer', name: 'Лаборант', desc: 'Пройди всю Химию', unlockDir: 'Химия' },
- { id: 'biologist', asset: 'classic', name: 'Биолог', desc: 'Пройди всю Биологию', unlockDir: 'Биология и генетика' },
- { id: 'stoic', asset: 'classic', name: 'Стоик', desc: 'Пройди всю Философию', unlockDir: 'Философия и общество' },
- { id: 'artdir', asset: 'explorer', name: 'Арт-директор', desc: 'Пройди всё Искусство', unlockDir: 'Искусство' },
+ { id: 'chemist', asset: 'chemist', name: 'Лаборант', desc: 'Пройди всю Химию', unlockDir: 'Химия' },
+ { id: 'biologist', asset: 'biologist', name: 'Биолог', desc: 'Пройди всю Биологию', unlockDir: 'Биология и генетика' },
+ { id: 'stoic', asset: 'stoic', name: 'Стоик', desc: 'Пройди всю Философию', unlockDir: 'Философия и общество' },
+ { id: 'artdir', asset: 'artdir', name: 'Арт-директор', desc: 'Пройди всё Искусство', unlockDir: 'Искусство' },
  { id: 'architect', asset: 'dev', name: 'Архитектор ИИ', desc: 'Пройди весь ИИ и код', unlockDir: 'ИИ и код' }
 ];
 
