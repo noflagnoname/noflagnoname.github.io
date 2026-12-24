@@ -2803,8 +2803,6 @@
       if (!c) return showToast('Квиз не найден');
       startPlayer(c, { startInQuiz: true });
     }
-    });
-    }
     function startDirQuiz(dir) {
       const qs = [];
       COURSES.filter(c => c.dir === dir).forEach(c => (c.quizzes || []).forEach(q => qs.push(q)));
