@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "cap:sync": "npx cap sync",
-    "test": "node scripts/check-files.cjs && node scripts/check-files.cjs && node scripts/validate-data.cjs && node scripts/validate-glossary.cjs",
+    "test": "node scripts/check-files.cjs && node scripts/validate-data.cjs && node scripts/validate-glossary.cjs && node scripts/validate-content.cjs",
     "check": "node --check src/storage.js && node --check src/glossary.js && node --check src/data.js && node --check src/app.js && npm test"
   },
   "devDependencies": {

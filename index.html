@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>Гит — Дерево навыков (ver.245 • V8 Retention & Branch Skins)</title>
+ <title>Гит — Дерево навыков (ver.245 • V9 Media Cache & Content Audit)</title>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet" />
@@ -19,7 +19,7 @@
 
  <header class="topbar">
  <button class="brand-btn" type="button" onclick="switchTab('home')" aria-label="На главную">
- <span class="brand-avatar"><img id="topbar-avatar-img" src="" alt="Гит" draggable="false" /></span>
+ <span class="brand-avatar"><img id="topbar-avatar-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Гит" draggable="false" /></span>
  <span class="brand-word">Гит</span>
  <span class="brand-dot" aria-hidden="true"></span>
  </button>
@@ -38,7 +38,7 @@
  <circle class="ring-bg" cx="17" cy="17" r="14" fill="none" stroke-width="3.2" />
  <circle id="top-ring-fg" class="ring-fg" cx="17" cy="17" r="14" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 17 17)" />
  </svg>
- <img id="ring-avatar-img" src="" alt="Скин" draggable="false" style="position:absolute;width:24px;height:24px;border-radius:50%;object-fit:contain;pointer-events:none;" />
+ <img id="ring-avatar-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Скин" draggable="false" style="position:absolute;width:24px;height:24px;border-radius:50%;object-fit:contain;pointer-events:none;" />
  </button>
  </div>
  </header>
@@ -47,7 +47,7 @@
  <!-- HOME -->
  <section id="tab-home" class="tab-pane active">
  <div class="hero-wrap">
- <img id="hero-mascot-img" class="hero-mascot" src="" alt="Утконос Гит" draggable="false" />
+ <img id="hero-mascot-img" class="hero-mascot" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Утконос Гит" draggable="false" />
  <div class="hero-card">
  <div id="hero-badge" class="hero-badge">Активная цель</div>
  <h1 id="hero-title" class="hero-title">Машинное обучение</h1>
@@ -159,7 +159,7 @@
  <p class="page-sub">Закрепи темы и забери бонусный XP</p>
  </div>
  <div class="hero-wrap">
- <img id="quiz-hero-mascot" class="hero-mascot" src="" alt="Гит" draggable="false" />
+ <img id="quiz-hero-mascot" class="hero-mascot" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Гит" draggable="false" />
  <div class="hero-card">
  <div class="hero-badge">Блиц-тренажёр</div>
  <h2 class="hero-title" style="font-size:21px;">5 случайных вопросов</h2>
@@ -241,7 +241,7 @@
  </div>
 
  <div class="panel-card" style="display:flex;flex-direction:column;gap:9px;">
- <h3 class="panel-title" style="margin:0;"><span>Настройки</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">ver.245 • V8 Retention & Branch Skins</span></h3>
+ <h3 class="panel-title" style="margin:0;"><span>Настройки</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">ver.245 • V9 Media Cache & Content Audit</span></h3>
  <button class="btn-secondary" type="button" style="width:100%;" onclick="openVoiceSettingsGlobal()">Настроить озвучку (MP3 / голос)</button>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
  <button class="btn-secondary" type="button" onclick="exportProgressJSON()">Экспорт JSON</button>
@@ -331,7 +331,7 @@
  <div id="vp-mascot-wrap" class="vp-mascot-wrap">
  <div class="vp-aura"></div>
  <div class="vp-floor-shadow"></div>
- <img id="vp-mascot-img" class="vp-mascot-img" src="" alt="Гит" draggable="false" />
+ <img id="vp-mascot-img" class="vp-mascot-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Гит" draggable="false" />
  <div id="vp-pause-badge" class="vp-pause-badge hidden" aria-hidden="true">
  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
  </div>
@@ -375,7 +375,7 @@
 <!-- DAY 2: FTUE Onboarding Overlay -->
  <div id="ftue-overlay" class="ftue-backdrop hidden" role="dialog" aria-modal="true" aria-label="Быстрый старт">
  <div class="ftue-card">
- <img id="ftue-mascot-img" class="ftue-mascot" src="" alt="Гит" draggable="false" />
+ <img id="ftue-mascot-img" class="ftue-mascot" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Гит" draggable="false" />
  <h2 class="ftue-title">Куда двигаемся?</h2>
  <p class="ftue-sub">Выбери первую цель — я сразу открою короткий урок и подсвечу твой первый шаг в дереве.</p>
  <div id="ftue-goals-grid" class="ftue-goals"></div>
@@ -391,5 +391,12 @@
  <script src="./src/glossary.js"></script>
  <script src="./src/data.js"></script>
  <script src="./src/app.js"></script>
+ <script>
+ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+ window.addEventListener('load', function() {
+ navigator.serviceWorker.register('./sw.js').catch(function() {});
+ });
+ }
+ </script>
 </body>
 </html>

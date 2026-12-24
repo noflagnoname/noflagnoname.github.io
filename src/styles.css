@@ -1516,15 +1516,7 @@
  font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
  background: var(--ok-soft); color: var(--ok); margin-left: 4px;
 } 
-/* дерево: на мелком масштабе только подписи целей и маршрута */
-.far .radial-node:not(.on):not(.bridge):not(.is-goal) .lbl { display: none; }
-.far .radial-node .lbl { font-size: 15px; }
-.far .sector-label { font-size: 20px; }
-/* словарь */
-#glossary-chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 10px; }
-.gl-chip { flex: 0 0 auto; border: 2px solid var(--border); border-radius: 99px; padding: 6px 12px; background: var(--bg-card); color: var(--ink); font: 800 12px var(--font-sans); }
-.gl-chip.active { border-color: var(--teal); background: var(--teal-soft); color: var(--teal-ink); }
-.gl-letter { font-size: 18px; font-weight: 900; color: var(--teal); padding: 8px 4px 0; }  
+
 .far .radial-node:not(.on):not(.bridge):not(.is-goal) .lbl { display: none; }
 .far .radial-node .lbl { font-size: 15px; }
 .far .sector-label { font-size: 20px; }
@@ -1533,3 +1525,64 @@
 .gl-chip.active { border-color: var(--teal); background: var(--teal-soft); color: var(--teal-ink); }
 .gl-letter { font-size: 18px; font-weight: 900; color: var(--teal); padding: 8px 4px 0; }
 .skin-locked-preview { filter: grayscale(0.75) brightness(0.65); opacity: 0.82; }
+
+/* === V9: Locked Skin Mystery Box & Unified Wide/Mobile Grid === */
+.skin-locked-box {
+ width: 120px;
+ height: 120px;
+ border-radius: 28px;
+ background: var(--bg-soft);
+ border: 2px dashed var(--border);
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ color: var(--muted);
+ font-weight: 800;
+ margin-bottom: 10px;
+}
+.skin-locked-box span { font-size: 36px; line-height: 1; }
+.skin-locked-box small { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.skin-locked-thumb {
+ width: 58px;
+ height: 58px;
+ border-radius: 18px;
+ background: var(--bg-soft);
+ border: 2px dashed var(--border);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 24px;
+ color: var(--muted);
+}
+
+@media (min-width: 860px) {
+ body { padding: 20px; align-items: center; }
+ .app-shell {
+ max-width: 980px;
+ height: min(900px, calc(100dvh - 40px));
+ }
+ .main-scroll {
+ padding: 20px 28px 110px;
+ }
+ .course-list,
+ .skins-grid,
+ .quiz-grid-2,
+ .dir-grid-2 {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 12px;
+ }
+ .skins-grid {
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ }
+ .bottom-nav {
+ left: 50%;
+ right: auto;
+ transform: translateX(-50%);
+ width: min(560px, calc(100% - 40px));
+ }
+}
+.gl-chip.caught-filter { border-style: dashed; }
+.vp-scene-ref { margin-top: 8px; font-size: 11px; font-weight: 700; color: var(--player-muted); opacity: 0.85; }

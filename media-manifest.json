@@ -1,0 +1,10 @@
+{
+  "app": "git-skill-tree",
+  "version": "ver.245-v9",
+  "mediaVersion": "2026-12-24-v9",
+  "cdnBase": "https://noflagnoname.github.io/noflagnoname.github.io/media/",
+  "fallback": "tts",
+  "cachePolicy": "cache-first-with-version-check",
+  "coursesCount": 114,
+  "scenesCount": 457
+}
