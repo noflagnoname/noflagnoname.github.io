@@ -1,19 +1,19 @@
 {
-  "name": "git-skill-tree",
-  "version": "1.0.0-v7",
-  "private": true,
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "cap:sync": "npx cap sync",
-    "test": "node scripts/validate-data.cjs && node scripts/validate-glossary.cjs",
-    "check": "node --check src/storage.js && node --check src/glossary.js && node --check src/data.js && node --check src/app.js && npm test"
-  },
-  "devDependencies": {
-    "vite": "^6.0.0"
-  },
-  "dependencies": {
-    "@capacitor/core": "^6.0.0"
-  }
+ "name": "git-skill-tree",
+ "version": "1.0.0-v8",
+ "private": true,
+ "scripts": {
+ "dev": "vite",
+ "build": "vite build",
+ "preview": "vite preview",
+ "cap:sync": "npx cap sync",
+ "test": "node scripts/validate-data.cjs && node scripts/validate-glossary.cjs",
+ "check": "node --check src/storage.js && node --check src/glossary.js && node --check src/data.js && node --check src/app.js && npm test"
+ },
+ "devDependencies": {
+ "vite": "^6.0.0"
+ },
+ "dependencies": {
+ "@capacitor/core": "^6.0.0"
+ }
 }
