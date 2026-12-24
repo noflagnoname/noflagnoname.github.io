@@ -2172,6 +2172,7 @@ function ensureOuterRing() {
 let glossaryQuery = '';
 let termPopupTimer = null;
 let lastAutoPopupKey = '';
+ lastShownTermKey = '';
 let lastShownTermKey = '';
 let pausedByTermPopup = false;
 
