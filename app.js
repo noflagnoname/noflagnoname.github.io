@@ -133,7 +133,7 @@
  return [];
  }
  function writeStorage(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
- function esc(s) { return String(s).replace(/&/g, '\&amp;').replace(/</g, '\&lt;').replace(/>/g, '\&gt;').replace(/"/g, '\&quot;').replace(/'/g, '&#39;'); }
+ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
  function clampNum(v, lo, hi, fb) { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fb; }
  function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
  function computeStreak() {
@@ -1434,7 +1434,7 @@ let showCrossClusterEdges = false;
  };
  function renderDirIcon(meta, dirName) {
  const key = (meta && meta.iconKey) || DIR_ICON_KEYS[dirName] || 'bridge';
- return '<img src="assets/icons/' + key + '.jpg" alt="' + esc((meta && meta.short) || dirName || '') + '" loading="lazy" class="dir-icon-img" onerror="this.style.display=\\'none\\'" />';
+ return '<img src="assets/icons/' + key + '.jpg" alt="' + esc((meta && meta.short) || dirName || '') + '" loading="lazy" class="dir-icon-img" onerror="this.style.display=\'none\'" />';
  }
  async function bootstrapMobileApp() {
  if (location.protocol !== 'file:') {
@@ -1473,7 +1473,7 @@ const GIT_FALLBACK_IMG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.or
  banner.id = 'git-recovery-banner';
  banner.style.cssText = 'margin:12px 0;padding:12px 14px;border-radius:16px;background:#FFF0E4;border:2px solid #EE8336;color:#1C2521;font-size:13px;font-weight:800;';
  var msg = (ev && ev.message) ? String(ev.message) : 'Ошибка скрипта';
- banner.innerHTML = '<div>Сбой в WebView: ' + msg.replace(/</g, '\&lt;') + '</div>'
+ banner.innerHTML = '<div>Сбой в WebView: ' + msg.replace(/</g, '&lt;') + '</div>'
  + '<button type="button" onclick="location.reload()" style="margin-top:8px;padding:8px 12px;border-radius:12px;border:0;background:#249B8B;color:#fff;font-weight:900;cursor:pointer;">Перезагрузить</button>';
  main.prepend(banner);
  } catch (e) {}
@@ -1637,11 +1637,6 @@ function ensureOuterRing() {
  skin: state.skin || 'classic',
  goal: state.goalId || '',
  srs: getSrsMap(),
- introDone: !!state.introDone,
- blitzDone: state.blitzDone || 0,
- quizBest: state.quizBest || {},
- lessonPos: readStorageJSON('v238_lesson_pos', {}),
- caughtTerms: getCaughtTerms(),
  streakDays: readStorage('v231_streak_days', '1'),
  lastVisit: readStorage('v231_last_visit', '')
  }
@@ -1751,7 +1746,7 @@ function ensureOuterRing() {
  nextState.streakDays = Math.floor(clampNum(d.streakDays, 1, 9999, 1));
  storageUpdates['v231_streak_days'] = String(nextState.streakDays);
  }
- if (typeof d.lastVisit === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(d.lastVisit)) {
+ if (typeof d.lastVisit === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.lastVisit)) {
  storageUpdates['v231_last_visit'] = d.lastVisit;
  }
 
@@ -1879,7 +1874,7 @@ function ensureOuterRing() {
  if (!gn) return '';
  const steps = collectPathIds(gid).length;
  const active = ftueSelectedGoal === gid;
- return '<button type="button" class="ftue-goal-btn ' + (active ? 'active' : '') + '" onclick="selectFtueGoal(\\'' + gid + '\\')">' +
+ return '<button type="button" class="ftue-goal-btn ' + (active ? 'active' : '') + '" onclick="selectFtueGoal(\'' + gid + '\')">' +
  '<span>' + esc(gn.short) + '</span>' +
  '<span class="meta">' + steps + ' шаг.</span>' +
  '</button>';
@@ -2410,7 +2405,7 @@ renderWardrobe = function() {
  const badgeCls = isEq ? 'active' : (un ? '' : 'locked');
  const badgeTxt = isEq ? 'Выбран' : (un ? 'Открыт' : (pr.done + '/' + pr.total));
  const goBtn = (!un && s.unlockDir)
- ? '<button type="button" class="skin-unlock-btn" onclick="event.stopPropagation(); jumpToSkinBranch(\'' + s.unlockDir.replace(/'/g, \"\\'\") + '\')">К ветке →</button>'
+ ? '<button type="button" class="skin-unlock-btn" onclick="event.stopPropagation(); jumpToSkinBranch(\'' + s.unlockDir.replace(/'/g, "\\'") + '\')">К ветке →</button>'
  : '';
  return (
  '<button class="skin-card ' + (isSel ? 'selected ' : '') + (un ? '' : 'locked') + '" type="button" onclick="selectV8PreviewSkinIdx(' + i + ')">' +
@@ -2472,3 +2467,4 @@ if (_origRenderHomeV8) {
  _origRenderHomeV8.apply(this, arguments);
  renderNextSkinCard();
  };
+}
