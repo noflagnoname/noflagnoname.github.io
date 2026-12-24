@@ -1,4 +1,4 @@
-const CACHE_NAME = 'git-skill-tree-v9-20261224';
+const CACHE_NAME = 'git-skill-tree-v10-20261224';
 const CORE_ASSETS = [
   './',
   './index.html',

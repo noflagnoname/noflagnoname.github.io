@@ -1,7 +1,7 @@
 {
   "app": "git-skill-tree",
-  "version": "ver.245-v9",
-  "mediaVersion": "2026-12-24-v9",
+  "version": "ver.245-v10",
+  "mediaVersion": "2026-12-24-v10",
   "cdnBase": "https://noflagnoname.github.io/noflagnoname.github.io/media/",
   "fallback": "tts",
   "cachePolicy": "cache-first-with-version-check",

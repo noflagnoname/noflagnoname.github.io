@@ -1586,3 +1586,59 @@
 }
 .gl-chip.caught-filter { border-style: dashed; }
 .vp-scene-ref { margin-top: 8px; font-size: 11px; font-weight: 700; color: var(--player-muted); opacity: 0.85; }
+
+/* === V10: Tactile Craft & Anti-Slop Polish === */
+.hero-card {
+  border-width: 2px;
+  box-shadow: 0 5px 0 var(--lip), 0 14px 30px rgba(28, 37, 33, 0.07);
+}
+.hero-badge {
+  border: 1.5px solid rgba(20, 99, 88, 0.18);
+}
+.track-node-row {
+  border-radius: 20px;
+  transition: background 0.14s ease;
+}
+.track-node-row:hover {
+  background: rgba(36, 155, 139, 0.05);
+}
+.node-tooltip {
+  background: var(--orange);
+  color: #FFFFFF;
+  border-color: var(--orange-dark);
+  box-shadow: 0 3px 0 var(--orange-dark);
+}
+.node-tooltip::after {
+  background: var(--orange);
+  border-right-color: var(--orange-dark);
+  border-bottom-color: var(--orange-dark);
+}
+.radial-wrap {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(36, 155, 139, 0.13), transparent 56%),
+    radial-gradient(circle at 82% 18%, rgba(238, 131, 54, 0.08), transparent 40%),
+    var(--bg-card);
+}
+.far .radial-node:not(.on):not(.bridge):not(.is-goal):not(.avail) .lbl {
+  display: none;
+}
+.vp-term-popup {
+  bottom: 108px;
+  border-width: 1.5px;
+  border-color: rgba(74, 212, 193, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+body.dark-theme .hero-card,
+body.dark-theme .course-card,
+body.dark-theme .fresh-card,
+body.dark-theme .quiz-pack-card,
+body.dark-theme .skin-card,
+body.dark-theme .panel-card,
+body.dark-theme .glossary-card {
+  box-shadow: 0 4px 0 #0B0F0D, 0 12px 26px rgba(0, 0, 0, 0.42);
+}
+body.dark-theme .next-skin-card {
+  background: linear-gradient(135deg, rgba(36, 155, 139, 0.22), rgba(238, 131, 54, 0.16));
+  border-color: #3A4D45;
+}
