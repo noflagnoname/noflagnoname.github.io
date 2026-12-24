@@ -4,12 +4,12 @@ const STORAGE_VERSION_KEY = 'git_storage_schema_version';
 
 const LEGACY_KEYS = {
  done: 'v231_done',
- bookmarks: 'v231_bookmarks',
+ bookmarks: 'v231_bm',
  friends: 'v231_friends',
- messages: 'v231_messages',
+ messages: 'v231_chat',
  skin: 'v231_skin',
- goal: 'v231_goal',
- theme: 'v231_theme',
+ goal: 'v236_goal',
+ theme: 'v233_theme',
  streakDays: 'v231_streak_days',
  lastVisit: 'v231_last_visit',
  srsMap: 'v238_srs_map',

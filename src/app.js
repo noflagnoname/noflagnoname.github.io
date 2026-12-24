@@ -133,7 +133,7 @@
  return [];
  }
  function writeStorage(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
- function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+ function esc(s) { return String(s).replace(/&/g, '\&amp;').replace(/</g, '\&lt;').replace(/>/g, '\&gt;').replace(/"/g, '\&quot;').replace(/'/g, '&#39;'); }
  function clampNum(v, lo, hi, fb) { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fb; }
  function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
  function computeStreak() {
@@ -453,7 +453,7 @@
  radialRafId = 0;
  const stage = document.getElementById('radial-stage');
  if (!stage) return;
- stage.classList.toggle('far', radialView.scale < 0.6); stage.style.transform = 'translate3d(' + radialView.tx.toFixed(1) + 'px, ' + radialView.ty.toFixed(1) + 'px, 0) scale(' + radialView.scale.toFixed(3) + ')';
+ stage.style.transform = 'translate3d(' + radialView.tx.toFixed(1) + 'px, ' + radialView.ty.toFixed(1) + 'px, 0) scale(' + radialView.scale.toFixed(3) + ')';
  });
  }
  function fitRadialView() {
@@ -591,12 +591,6 @@
  const svg = document.getElementById('radial-tree-svg');
  if (!svg) return;
  const cx = 600, cy = 600;
-      // междисциплинарные темы: ровное внешнее кольцо
-      SKILL_NODES.filter(n => n.type === 'combo').forEach((n, i, all) => {
-        const ang = (-90 + (i + 0.5) * 360 / all.length) * Math.PI / 180;
-        n.x = cx + Math.cos(ang) * 578; n.y = cy + Math.sin(ang) * 578;
-      });
-
  const pathSet = new Set(state.goalId ? collectPathIds(state.goalId) : []);
  const hasGoal = pathSet.size > 0;
 
@@ -1440,7 +1434,7 @@ let showCrossClusterEdges = false;
  };
  function renderDirIcon(meta, dirName) {
  const key = (meta && meta.iconKey) || DIR_ICON_KEYS[dirName] || 'bridge';
- return '<img src="assets/icons/' + key + '.jpg" alt="' + esc((meta && meta.short) || dirName || '') + '" loading="lazy" class="dir-icon-img" onerror="this.style.display=\'none\'" />';
+ return '<img src="assets/icons/' + key + '.jpg" alt="' + esc((meta && meta.short) || dirName || '') + '" loading="lazy" class="dir-icon-img" onerror="this.style.display=\\'none\\'" />';
  }
  async function bootstrapMobileApp() {
  if (location.protocol !== 'file:') {
@@ -1479,7 +1473,7 @@ const GIT_FALLBACK_IMG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.or
  banner.id = 'git-recovery-banner';
  banner.style.cssText = 'margin:12px 0;padding:12px 14px;border-radius:16px;background:#FFF0E4;border:2px solid #EE8336;color:#1C2521;font-size:13px;font-weight:800;';
  var msg = (ev && ev.message) ? String(ev.message) : 'Ошибка скрипта';
- banner.innerHTML = '<div>Сбой в WebView: ' + msg.replace(/</g, '&lt;') + '</div>'
+ banner.innerHTML = '<div>Сбой в WebView: ' + msg.replace(/</g, '\&lt;') + '</div>'
  + '<button type="button" onclick="location.reload()" style="margin-top:8px;padding:8px 12px;border-radius:12px;border:0;background:#249B8B;color:#fff;font-weight:900;cursor:pointer;">Перезагрузить</button>';
  main.prepend(banner);
  } catch (e) {}
@@ -1537,8 +1531,6 @@ const GIT_FALLBACK_IMG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.or
 
  
 function ensureOuterRing() {
-  return; // кольцо и подпись накладывались на узлы
-
  const svg = document.getElementById('radial-tree-svg');
  if (!svg) return;
  if (svg.querySelector('#git-outer-ring')) return;
@@ -1645,6 +1637,11 @@ function ensureOuterRing() {
  skin: state.skin || 'classic',
  goal: state.goalId || '',
  srs: getSrsMap(),
+ introDone: !!state.introDone,
+ blitzDone: state.blitzDone || 0,
+ quizBest: state.quizBest || {},
+ lessonPos: readStorageJSON('v238_lesson_pos', {}),
+ caughtTerms: getCaughtTerms(),
  streakDays: readStorage('v231_streak_days', '1'),
  lastVisit: readStorage('v231_last_visit', '')
  }
@@ -1754,7 +1751,7 @@ function ensureOuterRing() {
  nextState.streakDays = Math.floor(clampNum(d.streakDays, 1, 9999, 1));
  storageUpdates['v231_streak_days'] = String(nextState.streakDays);
  }
- if (typeof d.lastVisit === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.lastVisit)) {
+ if (typeof d.lastVisit === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(d.lastVisit)) {
  storageUpdates['v231_last_visit'] = d.lastVisit;
  }
 
@@ -1785,7 +1782,7 @@ function ensureOuterRing() {
  const allBtn = document.getElementById('home-all-courses-btn');
  if (allBtn) allBtn.textContent = 'Все ' + total + ' →';
  const treeSub = document.getElementById('tree-page-sub');
- if (treeSub) treeSub.textContent = total + ' тем: ' + COURSES.filter(c => CORE_DIRS.includes(c.dir)).length + ' по направлениям, ' + SKILL_NODES.filter(n => n.type === 'bridge').length + ' целей на стыке и ' + SKILL_NODES.filter(n => n.type === 'combo').length + ' междисциплинарных';
+ if (treeSub) treeSub.textContent = total + ' тем: 7 направлений, 7 целей на стыке и 20 междисциплинарных';
  const qSub = document.getElementById('quiz-hero-sub');
  if (qSub) qSub.textContent = 'Со всех ' + total + ' курсов • +50 XP за прохождение';
  const stDone = document.getElementById('st-done');
@@ -1882,7 +1879,7 @@ function ensureOuterRing() {
  if (!gn) return '';
  const steps = collectPathIds(gid).length;
  const active = ftueSelectedGoal === gid;
- return '<button type="button" class="ftue-goal-btn ' + (active ? 'active' : '') + '" onclick="selectFtueGoal(\'' + gid + '\')">' +
+ return '<button type="button" class="ftue-goal-btn ' + (active ? 'active' : '') + '" onclick="selectFtueGoal(\\'' + gid + '\\')">' +
  '<span>' + esc(gn.short) + '</span>' +
  '<span class="meta">' + steps + ' шаг.</span>' +
  '</button>';
@@ -2175,6 +2172,7 @@ function ensureOuterRing() {
 let glossaryQuery = '';
 let termPopupTimer = null;
 let lastAutoPopupKey = '';
+let lastShownTermKey = '';
 let pausedByTermPopup = false;
 
 function onGlossarySearch(val) {
@@ -2182,45 +2180,24 @@ function onGlossarySearch(val) {
  renderGlossary();
 }
 
-let glossaryDir = 'Все';
-function glossaryDirOf(item) {
-  const c = COURSES.find(x => x.id === item.courseId);
-  return c ? c.dir : 'Прочее';
-}
-function setGlossaryDir(i) {
-  glossaryDir = ['Все', ...new Set((window.GLOSSARY || []).map(glossaryDirOf))][i] || 'Все';
-  renderGlossary();
-}
 function renderGlossary() {
-  const host = document.getElementById('glossary-list');
-  const sub = document.getElementById('glossary-sub');
-  const list = Array.isArray(window.GLOSSARY) ? window.GLOSSARY : [];
-  if (!host) return;
-  let chips = document.getElementById('glossary-chips');
-  if (!chips) {
-    chips = document.createElement('div');
-    chips.id = 'glossary-chips';
-    host.before(chips);
-  }
-  chips.innerHTML = ['Все', ...new Set(list.map(glossaryDirOf))].map((d, i) =>
-    '<button type="button" class="gl-chip' + (d === glossaryDir ? ' active' : '') + '" onclick="setGlossaryDir(' + i + ')">' + esc((DIR_META[d] && DIR_META[d].short) || d) + '</button>').join('');
-  const filtered = list
-    .filter(item => glossaryDir === 'Все' || glossaryDirOf(item) === glossaryDir)
-    .filter(item => (item.term + ' ' + item.cat + ' ' + item.desc + ' ' + (item.courseTitle || '')).toLowerCase().includes(glossaryQuery))
-    .sort((x, y) => x.term.localeCompare(y.term, 'ru'));
-  if (sub) sub.textContent = 'Терминов: ' + filtered.length + ' из ' + list.length + ', по алфавиту';
-  if (!filtered.length) {
-    host.innerHTML = '<div class="panel-card empty-box">Термин не найден. Попробуй другой запрос.</div>';
-    return;
-  }
-  let letter = '';
-  host.innerHTML = filtered.map(item => {
-    const first = item.term.charAt(0).toUpperCase();
-    const head = first !== letter ? '<div class="gl-letter">' + esc(letter = first) + '</div>' : '';
+ const host = document.getElementById('glossary-list');
+ const sub = document.getElementById('glossary-sub');
+ const list = Array.isArray(window.GLOSSARY) ? window.GLOSSARY : [];
+ if (sub) sub.textContent = list.length + ' терминов из видеолекций с быстрым разбором';
+ if (!host) return;
+ const filtered = glossaryQuery
+ ? list.filter(item => (item.term + ' ' + item.cat + ' ' + item.desc + ' ' + (item.courseTitle || '')).toLowerCase().includes(glossaryQuery))
+ : list.slice(0, 80);
+ if (!filtered.length) {
+ host.innerHTML = '<div class="panel-card empty-box">Термин не найден. Попробуй другой запрос.</div>';
+ return;
+ }
+ host.innerHTML = filtered.map(item => {
  const srcBtn = item.courseId != null
  ? '<button type="button" class="glossary-src" onclick="openCourse(' + item.courseId + ')">Урок: ' + esc(item.courseTitle || '') + ' →</button>'
  : '';
- return head + '<div class="glossary-card">' +
+ return '<div class="glossary-card">' +
  '<div class="glossary-top"><div class="glossary-term">' + esc(item.term) + '</div><span class="glossary-cat">' + esc(item.cat || 'Термин') + '</span></div>' +
  '<div class="glossary-desc">' + esc(item.desc) + '</div>' +
  srcBtn +
@@ -2270,8 +2247,10 @@ if (_origRenderVideoFrameV7) {
  const key = String(vp.course.id) + ':' + String(loc.idx);
  if (key !== lastAutoPopupKey) {
  const match = findSceneTermMatch(scene, vp.course);
- if (match) {
+ const termKey = match ? String(match.term || '').toLowerCase() : '';
+ if (match && termKey && termKey !== lastShownTermKey) {
  lastAutoPopupKey = key;
+ lastShownTermKey = termKey;
  showTermPopup(match, 4600);
  }
  }
@@ -2285,6 +2264,7 @@ if (_origClosePlayerV7) {
  closePlayer = function() {
  closeTermPopup();
  lastAutoPopupKey = '';
+ lastShownTermKey = '';
  return _origClosePlayerV7.apply(this, arguments);
  };
 }
@@ -2314,12 +2294,12 @@ function exitSubjectMode() {
 const V8_SKINS = [
  { id: 'classic', asset: 'classic', name: 'Классик', desc: 'Базовый вид', unlockDir: null },
  { id: 'explorer', asset: 'explorer', name: 'Экспедитор', desc: 'Стартовый исследователь', unlockDir: null },
- { id: 'math', asset: 'math', name: 'Аналитик', desc: 'Пройди всю Математику', unlockDir: 'Математика и логика' },
+ { id: 'math', asset: 'dev', name: 'Аналитик', desc: 'Пройди всю Математику', unlockDir: 'Математика и логика' },
  { id: 'physicist', asset: 'engineer', name: 'Тесла-Гит', desc: 'Пройди всю Физику', unlockDir: 'Физика' },
- { id: 'chemist', asset: 'chemist', name: 'Лаборант', desc: 'Пройди всю Химию', unlockDir: 'Химия' },
- { id: 'biologist', asset: 'biologist', name: 'Биолог', desc: 'Пройди всю Биологию', unlockDir: 'Биология и генетика' },
- { id: 'stoic', asset: 'stoic', name: 'Стоик', desc: 'Пройди всю Философию', unlockDir: 'Философия и общество' },
- { id: 'artdir', asset: 'artdir', name: 'Арт-директор', desc: 'Пройди всё Искусство', unlockDir: 'Искусство' },
+ { id: 'chemist', asset: 'explorer', name: 'Лаборант', desc: 'Пройди всю Химию', unlockDir: 'Химия' },
+ { id: 'biologist', asset: 'classic', name: 'Биолог', desc: 'Пройди всю Биологию', unlockDir: 'Биология и генетика' },
+ { id: 'stoic', asset: 'classic', name: 'Стоик', desc: 'Пройди всю Философию', unlockDir: 'Философия и общество' },
+ { id: 'artdir', asset: 'explorer', name: 'Арт-директор', desc: 'Пройди всё Искусство', unlockDir: 'Искусство' },
  { id: 'architect', asset: 'dev', name: 'Архитектор ИИ', desc: 'Пройди весь ИИ и код', unlockDir: 'ИИ и код' }
 ];
 
@@ -2422,9 +2402,10 @@ renderWardrobe = function() {
  document.getElementById('wp-name').textContent = sel.name;
  document.getElementById('wp-sub').textContent = selUnlocked
  ? (state.skin === sel.id ? 'Надет сейчас' : 'Готов к примерке')
- : ('Открывается за «' + sel.unlockDir + '»: ' + selProg.done + '/' + selProg.total + ' (осталось ' + selProg.left + ')');
- document.getElementById('wp-pill').textContent = selUnlocked ? (state.skin === sel.id ? 'Активен' : 'Открыт') : 'Закрыт';
- document.getElementById('wp-stage-inner').innerHTML = '<img src="' + getV8SkinAsset(sel.id).full + '" alt="' + esc(sel.name) + '" draggable="false" />';
+ : ('Квесты ветки «' + sel.unlockDir + '»: ' + selProg.done + '/' + selProg.total);
+ document.getElementById('wp-pill').textContent = selUnlocked ? (state.skin === sel.id ? 'Активен' : 'Открыт') : '🔒';
+ document.getElementById('wp-stage-inner').innerHTML =
+ '<img class="' + (selUnlocked ? '' : 'skin-locked-preview') + '" src="' + getV8SkinAsset(sel.id).full + '" alt="' + esc(sel.name) + '" draggable="false" />';
 
  document.getElementById('skins-grid').innerHTML = V8_SKINS.map((s, i) => {
  const isSel = s.id === state.previewSkin;
@@ -2432,23 +2413,19 @@ renderWardrobe = function() {
  const un = isSkinUnlocked(s);
  const pr = getSkinProgress(s);
  const badgeCls = isEq ? 'active' : (un ? '' : 'locked');
- const badgeTxt = isEq ? 'Выбран' : (un ? 'Открыт' : (pr.done + '/' + pr.total));
- const goBtn = (!un && s.unlockDir)
- ? '<button type="button" class="skin-unlock-btn" onclick="event.stopPropagation(); jumpToSkinBranch(\'' + s.unlockDir.replace(/'/g, "\\'") + '\')">К ветке →</button>'
- : '';
+ const badgeTxt = isEq ? 'Выбран' : (un ? 'Открыт' : ('🔒 ' + pr.done + '/' + pr.total));
  return (
  '<button class="skin-card ' + (isSel ? 'selected ' : '') + (un ? '' : 'locked') + '" type="button" onclick="selectV8PreviewSkinIdx(' + i + ')">' +
  '<div class="skin-thumb"><img src="' + getV8SkinAsset(s.id).avatar + '" alt="' + esc(s.name) + '" draggable="false" /></div>' +
  '<div class="skin-name">' + esc(s.name) + '</div>' +
- '<div class="skin-status-row"><span class="skin-badge ' + badgeCls + '">' + badgeTxt + '</span><span class="skin-caption">' + esc(s.desc) + '</span></div>' +
- goBtn +
+ '<div class="skin-status-row"><span class="skin-badge ' + badgeCls + '">' + badgeTxt + '</span></div>' +
  '</button>'
  );
  }).join('');
 
  const applyBtn = document.getElementById('apply-skin-btn');
  if (!selUnlocked) {
- applyBtn.textContent = 'Ещё ' + selProg.left + ' урок(ов) до «' + sel.name + '»';
+ applyBtn.textContent = '🔒 Пройди ветку «' + sel.unlockDir + '» (' + selProg.done + '/' + selProg.total + ')';
  applyBtn.classList.add('equipped');
  } else if (state.skin === sel.id) {
  applyBtn.textContent = 'Скин уже надет';
@@ -2496,4 +2473,3 @@ if (_origRenderHomeV8) {
  _origRenderHomeV8.apply(this, arguments);
  renderNextSkinCard();
  };
-}
