@@ -1,0 +1,6 @@
+{
+  "appId": "com.git.skilltree",
+  "appName": "Гит",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
