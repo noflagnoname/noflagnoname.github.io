@@ -1,3 +1,10 @@
+// === Иконки разделов (assets/icons) ===
+(function useDirIcons() {
+  const keys = { 'Обзор': 'bridge', 'Математика и логика': 'math', 'Физика': 'physics', 'Химия': 'chem', 'Биология и генетика': 'bio', 'Философия и общество': 'phil', 'Искусство': 'art', 'ИИ и код': 'code', 'Цели на стыке': 'bridge', 'Междисциплинарные темы': 'bridge' };
+  Object.keys(keys).forEach(dir => {
+    if (DIR_META[dir]) DIR_META[dir].icon = '<img src="./assets/icons/' + keys[dir] + '.webp" alt="" class="dir-icon-img" draggable="false" />';
+  });
+})();
 // Основная логика приложения «Гит» (вынесено из монолита)
 /* === BUILD DAG NODES & RADIAL CONSTELLATION COORDINATES === */
  const SKILL_NODES = [
@@ -1397,7 +1404,7 @@ let showCrossClusterEdges = false;
  else if (ctx.type === 'course' && vp.quizScore === list.length && !state.completed.includes(ctx.id)) { state.completed.push(ctx.id); gainedXp = 150; }
  else if (ctx.type === 'dir') { const prev = state.quizBest['dir:' + ctx.dir] || 0; if (vp.quizScore > prev) state.quizBest['dir:' + ctx.dir] = vp.quizScore; }
  else if (ctx.type === 'boss') { const prev = state.quizBest['boss:' + ctx.dir] || 0; if (vp.quizScore > prev) state.quizBest['boss:' + ctx.dir] = vp.quizScore; }
- else if (ctx.type === 'blitz') { state.blitzDone += 1; gainedXp = 50; }
+ else if (ctx.type === 'blitz' && vp.quizScore >= 3) { state.blitzDone += 1; gainedXp = 50; }
  saveState(); updateProgressBadges();
  host.innerHTML =
  '<div style="text-align:center;padding:18px 8px;">' +
@@ -1630,6 +1637,7 @@ function ensureOuterRing() {}
  quizBest: state.quizBest || {},
  lessonPos: readStorageJSON('v238_lesson_pos', {}),
  caughtTerms: getCaughtTerms(),
+bossWins: readStorageJSON('v246_boss_wins', []),
  streakDays: readStorage('v231_streak_days', '1'),
  lastVisit: readStorage('v231_last_visit', '')
  }
@@ -1735,7 +1743,8 @@ function ensureOuterRing() {}
  });
  storageUpdates['v238_lesson_pos'] = JSON.stringify(cleanPositions);
  }
- if (d.streakDays !== undefined) {
+ if (Array.isArray(d.bossWins)) storageUpdates['v246_boss_wins'] = JSON.stringify(d.bossWins.filter(x => CORE_DIRS.includes(x)));
+if (d.streakDays !== undefined) {
  nextState.streakDays = Math.floor(clampNum(d.streakDays, 1, 9999, 1));
  storageUpdates['v231_streak_days'] = String(nextState.streakDays);
  }

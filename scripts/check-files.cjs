@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const files = ['src/app.js', 'src/data.js', 'src/glossary.js', 'src/storage.js', 'src/styles.css', 'index.html'];
+const files = ['src/app.js', 'src/extras.js', 'src/data.js', 'src/glossary.js', 'src/storage.js', 'src/styles.css', 'index.html'];
 let bad = 0;
 const fail = (file, why) => { console.error(`${file}: ${why}`); bad++; };
 for (const file of files) {

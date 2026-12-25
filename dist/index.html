@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+ <title>Гит — Дерево навыков (ver.245 • V12 Branch Focus)</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com" />
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+ <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" crossorigin href="/assets/index-Bn37WclC.css">
+</head>
+<body>
+ <div class="app-shell">
+ <div class="ambient-layer" aria-hidden="true">
+ <div class="orb orb-1"></div>
+ <div class="orb orb-2"></div>
+ <div class="orb orb-3"></div>
+ </div>
+
+ <header class="topbar">
+ <button class="brand-btn" type="button" onclick="switchTab('home')" aria-label="На главную">
+ <span class="brand-avatar"><img id="topbar-avatar-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Гит" draggable="false" /></span>
+ <span class="brand-word">Гит</span>
+ <span class="brand-dot" aria-hidden="true"></span>
+ </button>
+ <div class="top-stats">
+ <button class="stat-pill streak" type="button" onclick="switchTab('profile')" title="Ударный режим">
+ <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2c.6 4.1-2 6-2 9a3.5 3.5 0 0 0 6.8 1.2c.4 1.2.2 2.9-.7 4.4A6.5 6.5 0 0 1 6 13.5C6 8.6 9.5 5 13 2Z"/></svg>
+ <span id="top-streak">1 дн.</span>
+ </button>
+ <button class="stat-pill xp" type="button" onclick="switchTab('profile')" title="Опыт XP">
+ <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+ <span id="top-xp">0 XP</span>
+ </button>
+ <button id="theme-toggle-btn" class="stat-pill" type="button" onclick="toggleTheme()" title="Светлая / тёмная тема">🌙</button>
+ <button class="ring-btn" type="button" onclick="switchTab('profile')" title="Прогресс и скины">
+ <svg width="34" height="34" viewBox="0 0 34 34">
+ <circle class="ring-bg" cx="17" cy="17" r="14" fill="none" stroke-width="3.2" />
+ <circle id="top-ring-fg" class="ring-fg" cx="17" cy="17" r="14" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 17 17)" />
+ </svg>
+ <img id="ring-avatar-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Скин" draggable="false" style="position:absolute;width:24px;height:24px;border-radius:50%;object-fit:contain;pointer-events:none;" />
+ </button>
+ </div>
+ </header>
+
+ <main id="main-scroll" class="main-scroll">
+ <!-- HOME -->
+ <section id="tab-home" class="tab-pane active">
+ <div class="hero-wrap">
+ <img id="hero-mascot-img" class="hero-mascot" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Утконос Гит" draggable="false" />
+ <div class="hero-card">
+ <div id="hero-badge" class="hero-badge">Активная цель</div>
+ <h1 id="hero-title" class="hero-title">Машинное обучение</h1>
+ <p id="hero-sub" class="hero-sub">Пошаговая дорога к цели по графу знаний</p>
+ <button id="hero-cta-btn" class="btn-primary" type="button" onclick="onHeroCta()">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+ <span id="hero-cta-text">Продолжить путь</span>
+ </button>
+ </div>
+ </div>
+
+ <div class="section-head">
+ <h2 id="home-path-title" class="section-title">Твой путь</h2>
+ <button id="home-path-action" class="section-link" type="button" onclick="switchTab('tree')">Дерево →</button>
+ </div>
+ <div id="home-goal-chips" class="goal-pill-row"></div>
+ <div id="home-next-skin-card" class="next-skin-card hidden" onclick="switchTab('profile')">
+ <div class="nsc-left">
+ <div class="nsc-kicker">Награда за ветку</div>
+ <div id="nsc-title" class="nsc-title">До нового скина</div>
+ <div class="nsc-bar"><span id="nsc-bar-fill"></span></div>
+ <div id="nsc-sub" class="nsc-sub"></div>
+ </div>
+ <div id="nsc-badge" class="nsc-badge">→</div>
+ </div>
+ <div class="path-filter-bar">
+ <span id="home-path-meta" style="font-size:12px;font-weight:800;color:var(--muted);"></span>
+ <button id="hide-done-btn" class="mini-toggle" type="button" onclick="toggleHideDone()">Скрыть пройденные</button>
+ </div>
+ <div id="track-map" class="track-map"></div>
+
+ <div class="section-head">
+ <h2 class="section-title">Свежие выпуски</h2>
+ <button id="home-all-courses-btn" class="section-link" type="button" onclick="openTreeListMode()">Все курсы →</button>
+ </div>
+ <div id="home-fresh" class="fresh-strip"></div>
+ </section>
+
+ <!-- TREE (Radial 77-node Constellation + List Mode) -->
+ <section id="tab-tree" class="tab-pane">
+ <div class="page-head">
+ <h1 class="page-title">Дерево навыков</h1>
+ <p id="tree-page-sub" class="page-sub">Дерево навыков</p>
+ </div>
+
+ <div class="seg-toggle" role="tablist">
+ <button id="seg-graph-btn" class="seg-btn active" type="button" onclick="setTreeMode('graph')">
+ <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M12 11.5L6 15.5M12 11.5l6 4"/></svg>
+ <span>Дерево</span>
+ </button>
+ <button id="seg-list-btn" class="seg-btn" type="button" onclick="setTreeMode('list')">
+ <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+ <span>Список</span>
+ </button>
+ </div>
+
+ <div id="tree-graph-view">
+ <div id="sector-strip" class="sector-strip"></div>
+ <div id="radial-viewport" class="radial-wrap">
+ <div id="radial-stage" class="radial-stage">
+ <svg id="radial-tree-svg" class="radial-svg" viewBox="0 0 1200 1200" aria-label="Круглое дерево навыков"></svg>
+ </div>
+ <div class="tree-controls">
+ <button class="tree-ctrl-btn" type="button" onclick="zoomRadial(0.24)" aria-label="Приблизить">+</button>
+ <button class="tree-ctrl-btn" type="button" onclick="zoomRadial(-0.24)" aria-label="Отдалить">−</button>
+ <button class="tree-ctrl-btn" type="button" onclick="fitRadialView()" title="Вписать всё" aria-label="Центрировать">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+ </button>
+ </div>
+ </div>
+ <div class="tree-legend">
+ <span class="leg-item"><span class="leg-dot" style="background:var(--ok);"></span>Пройдено</span>
+ <span class="leg-item"><span class="leg-dot" style="background:#4AD4C1;"></span>Доступно сейчас</span>
+ <span class="leg-item"><span class="leg-dot" style="background:var(--orange);"></span>Твой маршрут</span>
+ <span class="leg-item"><span class="leg-dot" style="background:#EE8336;"></span>★ Стык наук</span>
+ </div>
+ <div id="tree-goal-bar" class="panel-card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+ <div style="min-width:0;">
+ <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;">Текущая цель</div>
+ <div id="tree-goal-name" style="font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Машинное обучение</div>
+ </div>
+ <button id="tree-goal-clear" class="btn-secondary hidden" type="button" style="padding:7px 12px;font-size:12px;" onclick="clearGoal()">Сбросить</button>
+ </div>
+ </div>
+
+ <div id="tree-list-view" class="hidden">
+ <div class="search-row">
+ <div class="search-box">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+ <input id="course-search" type="search" placeholder="Найти тему или формулу..." oninput="onSearchInput(this.value)" />
+ <button id="search-clear-btn" class="search-clear-btn hidden" type="button" onclick="clearSearchInput()" aria-label="Очистить поиск">
+ <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+ </button>
+ </div>
+ <button id="bm-filter-btn" class="bm-filter-btn" type="button" onclick="toggleBmFilter()">
+ <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+ <span id="bm-count">0</span>
+ </button>
+ </div>
+ <div id="filter-chips" class="chip-row"></div>
+ <div id="courses-list" class="course-list"></div>
+ </div>
+ </section>
+
+ <!-- QUIZZES -->
+ <section id="tab-quizzes" class="tab-pane">
+ <div class="page-head">
+ <h1 class="page-title">Квизы</h1>
+ <p class="page-sub">Закрепи темы и забери бонусный XP</p>
+ </div>
+ <div class="hero-wrap">
+ <img id="quiz-hero-mascot" class="hero-mascot" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Гит" draggable="false" />
+ <div class="hero-card">
+ <div class="hero-badge">Блиц-тренажёр</div>
+ <h2 class="hero-title" style="font-size:21px;">5 случайных вопросов</h2>
+ <p id="quiz-hero-sub" class="hero-sub">Со всех курсов • +50 XP за прохождение</p>
+ <button class="btn-primary" type="button" onclick="startBlitzQuiz()">
+ <span>Запустить блиц</span>
+ </button>
+ </div>
+ </div>
+ <div class="section-head"><h2 class="section-title">По направлениям</h2></div>
+ <div id="quiz-packs-grid" class="quiz-grid-2"></div>
+ <div class="section-head"><h2 class="section-title">По выпускам</h2></div>
+ <div id="quiz-courses-list" class="course-list"></div>
+ </section>
+
+ <!-- GLOSSARY -->
+ <section id="tab-glossary" class="tab-pane">
+ <div class="page-head">
+ <h1 class="page-title">Словарь</h1>
+ <p id="glossary-sub" class="page-sub">Термины из видеолекций с быстрым разбором</p>
+ <div id="glossary-caught-pill" class="glossary-caught-pill">Поймано в уроках: 0</div>
+ </div>
+ <div class="search-row">
+ <div class="search-box">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+ <input id="glossary-search" type="search" placeholder="Найти термин..." oninput="onGlossarySearch(this.value)" />
+ </div>
+ </div>
+ <div id="glossary-list" class="course-list"></div>
+ </section>
+
+ <!-- PROFILE -->
+ <section id="tab-profile" class="tab-pane">
+ <div class="page-head">
+ <h1 class="page-title">Скины Гита</h1>
+ <p id="skins-unlocked-count" class="page-sub">Разблокировано: 4 из 4</p>
+ </div>
+ <div class="wardrobe-preview">
+ <div class="wp-left">
+ <span id="wp-pill" class="wp-pill">Активен</span>
+ <div id="wp-name" class="wp-name">Экспедитор</div>
+ <div id="wp-sub" class="wp-sub">Надет сейчас</div>
+ </div>
+ <div class="wp-stage">
+ <div class="wp-pedestal"></div>
+ <div id="wp-stage-inner"></div>
+ </div>
+ </div>
+ <div id="skins-grid" class="skins-grid"></div>
+ <button id="apply-skin-btn" class="btn-primary" style="margin-bottom:18px;" type="button" onclick="applySelectedSkin()">Применить скин</button>
+
+ <div class="section-head"><h2 class="section-title">Твой прогресс</h2></div>
+ <div class="stats-grid">
+ <div class="stat-tile"><div id="st-xp" class="stat-val">0</div><div class="stat-lbl">XP</div></div>
+ <div class="stat-tile"><div id="st-done" class="stat-val">0/0</div><div class="stat-lbl">Темы</div></div>
+ <div class="stat-tile"><div id="st-streak" class="stat-val">1 дн</div><div class="stat-lbl">Стрик</div></div>
+ <div class="stat-tile"><div id="st-bm" class="stat-val">0</div><div class="stat-lbl">Закл.</div></div>
+ </div>
+
+ <div class="panel-card">
+ <h3 class="panel-title">
+ <span>Друзья (<span id="friends-count">0</span>)</span>
+ <button class="btn-secondary" type="button" style="padding:5px 10px;font-size:11.5px;" onclick="copyInvite()">Пригласить</button>
+ </h3>
+ <form class="inline-form" onsubmit="addFriendSubmit(event)">
+ <input id="friend-input" type="text" placeholder="Ник друга..." maxlength="28" />
+ <button class="btn-secondary" type="submit">Добавить</button>
+ </form>
+ <div id="friends-list"></div>
+ </div>
+
+ <div class="panel-card">
+ <h3 class="panel-title"><span>Локальные заметки</span></h3>
+ <form class="inline-form" onsubmit="addMsgSubmit(event)">
+ <input id="chat-input" type="text" placeholder="Мысль по теме..." maxlength="180" />
+ <button class="btn-secondary" type="submit">Записать</button>
+ </form>
+ <div id="chat-list"></div>
+ </div>
+
+ <div class="panel-card" style="display:flex;flex-direction:column;gap:9px;">
+ <h3 class="panel-title" style="margin:0;"><span>Настройки</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">ver.245 • V12 Branch Focus</span></h3>
+ <button class="btn-secondary" type="button" style="width:100%;" onclick="openVoiceSettingsGlobal()">Настроить озвучку (MP3 / голос)</button>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+ <button class="btn-secondary" type="button" onclick="exportProgressJSON()">Экспорт JSON</button>
+ <button class="btn-secondary" type="button" onclick="triggerImportProgressJSON()">Импорт JSON</button>
+ </div>
+ <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" onchange="importProgressJSON(event)" />
+ <button id="reset-btn" class="btn-danger-ghost" type="button" style="width:100%;" onclick="handleResetProgress()">Сбросить прогресс</button>
+ </div>
+ </section>
+ </main>
+
+ <nav class="bottom-nav nav-5" aria-label="Навигация">
+ <button class="nav-btn active" type="button" data-tab="home" onclick="switchTab('home')">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+ <span>Главная</span>
+ </button>
+ <button class="nav-btn" type="button" data-tab="tree" onclick="switchTab('tree')">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M12 11.5L6 15.5M12 11.5l6 4"/></svg>
+ <span>Дерево</span>
+ </button>
+ <button class="nav-btn" type="button" data-tab="quizzes" onclick="switchTab('quizzes')">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3a3.5 3.5 0 0 0-3.4 4.3A3.5 3.5 0 0 0 5 13.7 3.5 3.5 0 0 0 8.5 21H11V3H9.5Z"/><path d="M14.5 3a3.5 3.5 0 0 1 3.4 4.3 3.5 3.5 0 0 1 1.1 6.4 3.5 3.5 0 0 1-3.5 7.3H13V3h1.5Z"/></svg>
+ <span>Квизы</span>
+ </button>
+ <button class="nav-btn" type="button" data-tab="glossary" onclick="switchTab('glossary')">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+ <span>Словарь</span>
+ </button>
+ <button class="nav-btn" type="button" data-tab="profile" onclick="switchTab('profile')">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+ <span>Профиль</span>
+ </button>
+ </nav>
+
+ <div id="track-sheet" class="sheet-backdrop hidden" onclick="closeDirSheet(event)">
+ <div class="sheet-card">
+ <div class="sheet-handle"></div>
+ <div class="sheet-head">
+ <h3 id="sheet-title" class="sheet-title">Раздел</h3>
+ <button class="icon-btn" type="button" onclick="closeDirSheet()" aria-label="Закрыть">
+ <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+ </button>
+ </div>
+ <div id="sheet-body"></div>
+ </div>
+ </div>
+
+ <div id="player-overlay" class="player-overlay hidden" role="dialog" aria-modal="true">
+ <div id="vp-segs" class="vp-segs"></div>
+ <div class="vp-top">
+ <div class="vp-top-left">
+ <button class="vp-btn" type="button" onclick="closePlayer()" aria-label="Закрыть плеер">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+ </button>
+ <div id="vp-dir-pill" class="vp-dir-pill">Обзор</div>
+ </div>
+ <div class="vp-top-right">
+ <button id="vp-bm-btn" class="vp-btn" type="button" onclick="toggleCurrentBookmark()" aria-label="Закладка">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+ </button>
+ <button id="vp-voice-cfg" class="vp-btn" type="button" onclick="toggleVoicePanel()" aria-label="Настройки голоса">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+ </button>
+ <button id="vp-mute-btn" class="vp-btn" type="button" onclick="toggleVoice()" aria-label="Звук">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+ </button>
+ <button id="vp-speed-btn" class="vp-btn" type="button" onclick="cycleSpeed()">1x</button>
+ </div>
+ </div>
+
+ <div id="vp-voice-panel" class="vp-voice-panel hidden">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+ <strong style="font-size:13px;">Источник озвучки</strong>
+ <span id="vp-source-badge" class="vp-src-badge tts">Голос браузера</span>
+ </div>
+ <div class="vp-mode-row">
+ <button id="mode-auto" class="vp-mode-btn active" type="button" onclick="setAudioMode('auto')">Авто (MP3 → голос)</button>
+ <button id="mode-tts" class="vp-mode-btn" type="button" onclick="setAudioMode('tts')">Только браузер</button>
+ </div>
+ <select id="vp-voice-select" class="vp-select" onchange="selectBrowserVoice(this.value)"></select>
+ <div class="vp-slider-row"><span>Тон</span><input id="vp-pitch-range" type="range" min="0.85" max="1.20" step="0.01" value="1.06" oninput="setTtsPitch(this.value)" /><span id="vp-pitch-val" style="font-family:var(--font-mono);width:36px;text-align:right;">1.06</span></div>
+ <div class="vp-slider-row"><span>Темп</span><input id="vp-rate-range" type="range" min="0.88" max="1.24" step="0.01" value="1.06" oninput="setTtsRate(this.value)" /><span id="vp-rate-val" style="font-family:var(--font-mono);width:36px;text-align:right;">1.06x</span></div>
+ <button class="btn-secondary" style="width:100%;margin-top:8px;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.2);box-shadow:none;" type="button" onclick="previewSelectedVoice()">Проверить голос</button>
+ </div>
+
+ <div id="vp-stage" class="vp-stage" onclick="togglePlay()">
+ <div id="vp-mascot-wrap" class="vp-mascot-wrap">
+ <div class="vp-aura"></div>
+ <div class="vp-floor-shadow"></div>
+ <img id="vp-mascot-img" class="vp-mascot-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Гит" draggable="false" />
+ <div id="vp-pause-badge" class="vp-pause-badge hidden" aria-hidden="true">
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+ </div>
+ </div>
+ <div class="vp-scene-card">
+ <div id="vp-scene-h" class="vp-scene-h">Заголовок</div>
+ <div id="vp-scene-vis"></div>
+ </div>
+ <div id="vp-caption" class="vp-caption"></div>
+ </div>
+
+ <div id="vp-controls" class="vp-controls">
+ <div class="vp-scrub-row">
+ <span id="vp-current">0:00</span>
+ <input id="vp-scrub" class="vp-scrub" type="range" min="0" max="1000" value="0" oninput="scrubVideo(this.value)" onchange="scrubVideoCommit(this.value)" />
+ <span id="vp-duration">0:36</span>
+ </div>
+ <div class="vp-ctrl-row">
+ <button class="vp-btn" style="width:48px;" type="button" onclick="seekDelta(-10)">-10с</button>
+ <button class="vp-play-main" type="button" onclick="togglePlay()" aria-label="Пауза или старт">
+ <span id="vp-play-icon"></span>
+ </button>
+ <button class="vp-btn" style="width:48px;" type="button" onclick="seekDelta(10)">+10с</button>
+ <button class="vp-btn" style="width:auto;padding:0 12px;font-family:var(--font-sans);font-weight:800;" type="button" onclick="finishVideoToQuiz()">В квиз →</button>
+ </div>
+ </div>
+
+ <div id="vp-term-popup" class="vp-term-popup hidden" onclick="event.stopPropagation()">
+ <div class="vp-term-head">
+ <span id="vp-term-badge" class="vp-term-badge">Термин</span>
+ <button type="button" class="vp-term-close" onclick="closeTermPopup()">✕</button>
+ </div>
+ <div id="vp-term-title" class="vp-term-title"></div>
+ <div id="vp-term-desc" class="vp-term-desc"></div>
+ </div>
+
+ <div id="vp-quiz" class="vp-quiz hidden"></div>
+ </div>
+
+ 
+<!-- DAY 2: FTUE Onboarding Overlay -->
+ <div id="ftue-overlay" class="ftue-backdrop hidden" role="dialog" aria-modal="true" aria-label="Быстрый старт">
+ <div class="ftue-card">
+ <img id="ftue-mascot-img" class="ftue-mascot" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Гит" draggable="false" />
+ <h2 class="ftue-title">Куда двигаемся?</h2>
+ <p class="ftue-sub">Выбери первую цель — я сразу открою короткий урок и подсвечу твой первый шаг в дереве.</p>
+ <div id="ftue-goals-grid" class="ftue-goals"></div>
+ <button id="ftue-start-btn" class="btn-primary" type="button" onclick="confirmFtueStart()">Начать первый шаг →</button>
+ <button class="ftue-skip" type="button" onclick="dismissFtue(true)">Позже, просто осмотрюсь</button>
+ </div>
+ </div>
+
+ <div id="toast" class="toast" role="status" aria-live="polite"></div>
+ </div>
+
+ <script src="./src/storage.js"></script>
+ <script src="./src/glossary.js"></script>
+ <script src="./src/data.js"></script>
+ <script src="./src/app.js"></script>
+<script src="./src/extras.js"></script>
+ <script>
+ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+ window.addEventListener('load', function() {
+ navigator.serviceWorker.register('./sw.js').catch(function() {});
+ });
+ }
+ </script>
+</body>
+</html>
