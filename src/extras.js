@@ -99,3 +99,35 @@ handleResetProgress = function () {
 };
 
 renderHome();
+
+// Иконки отдельных тем
+const TOPIC_ICONS = {"212": 11, "904": 12, "910": 13, "906": 14, "909": 15, "911": 16, "914": 17, "711": 18, "10": 19, "26": 20, "917": 21, "603": 22, "602": 23, "503": 24, "903": 26, "803": 27, "804": 28, "918": 28, "806": 29, "604": 30};
+if (DIR_META['Цели на стыке']) DIR_META['Цели на стыке'].icon = DIR_META['Цели на стыке'].icon.replace('bridge.webp', 't25.webp');
+function applyTopicIcons() {
+  document.querySelectorAll('[onclick*="openCourse("] img.dir-icon-img').forEach(img => {
+    const host = img.closest('[onclick*="openCourse("]');
+    const id = Number((host.getAttribute('onclick').match(/openCourse\((\d+)/) || [])[1]);
+    const src = './assets/icons/t' + TOPIC_ICONS[id] + '.webp';
+    if (TOPIC_ICONS[id] && img.getAttribute('src') !== src) img.setAttribute('src', src);
+  });
+}
+new MutationObserver(applyTopicIcons).observe(document.body, { childList: true, subtree: true });
+
+// Схемы к первым сценам пространственных тем
+const line = d => '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
+const label = (x, y, t) => '<text x="' + x + '" y="' + y + '" font-size="14" fill="currentColor" text-anchor="middle">' + t + '</text>';
+const DIAGRAMS = {
+  7: line('M20 100H260M30 110V10') + line('M40 95Q140 90 230 15') + line('M90 100L220 45') + label(215, 75, 'касательная') + label(90, 40, 'f(x)'),
+  208: line('M20 60H100M180 60H260M100 30V90L170 60ZM180 30V90') + label(55, 45, 'анод') + label(225, 45, 'катод') + label(140, 112, 'ток →'),
+  403: line('M20 30Q80 130 140 60T260 90') + line('M20 90Q80 -10 140 60T260 30') + line('M50 45V75M90 48V74M190 46V76M230 47V73') + label(140, 112, 'A–T   G–C'),
+  211: line('M20 60H260M140 10V110') + line('M40 25H140L250 95') + line('M40 25L250 95') + label(195, 50, 'F') + label(140, 118, 'линза'),
+  202: line('M20 60Q50 0 80 60T140 60T200 60T260 60') + line('M50 14H170') + label(110, 12, 'длина волны λ'),
+  4: line('M140 60V10M140 60L97 85M140 60L183 85') + label(160, 20, 'A') + label(195, 98, 'B') + label(85, 98, 'C') + label(140, 115, '120°')
+};
+function addDiagram() {
+  const host = document.getElementById('vp-scene-vis');
+  const art = vp.course && vp.sceneIdx === 0 && DIAGRAMS[vp.course.id];
+  if (art && !host.querySelector('.topic-diagram')) host.insertAdjacentHTML('beforeend', '<svg class="topic-diagram" viewBox="0 0 280 122" role="img" aria-label="Схема к теме">' + art + '</svg>');
+}
+new MutationObserver(addDiagram).observe(document.getElementById('vp-scene-vis'), { childList: true });
+applyTopicIcons();
