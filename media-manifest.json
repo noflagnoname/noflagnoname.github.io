@@ -2,7 +2,7 @@
   "app": "git-skill-tree",
   "version": "ver.245-v12",
   "mediaVersion": "2026-12-25-v12-soft-touch",
-  "cdnBase": "https://noflagnoname.github.io/noflagnoname.github.io/media/",
+  "cdnBase": "https://noflagnoname.github.io/media/",
   "fallback": "tts",
   "cachePolicy": "cache-first-with-version-check",
   "coursesCount": 114,
