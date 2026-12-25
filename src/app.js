@@ -53,7 +53,7 @@
  COURSES.filter(c => c.dir === 'Цели на стыке').forEach(c => {
  const ang = BRIDGE_ANGLES[c.nodeId] || 0;
  const rad = ang * Math.PI / 180;
- const r = TIER_RADII[5];
+ const r = 516;
  SKILL_NODES.push({
  id: c.nodeId, type: 'bridge', courseId: c.id,
  x: 600 + Math.cos(rad) * r,
@@ -601,7 +601,8 @@
       // междисциплинарные темы: ровное внешнее кольцо
       SKILL_NODES.filter(n => n.type === 'combo').forEach((n, i, all) => {
         const ang = (-90 + (i + 0.5) * 360 / all.length) * Math.PI / 180;
-        n.x = cx + Math.cos(ang) * 578; n.y = cy + Math.sin(ang) * 578;
+        const ringR = (i % 2 === 0) ? 578 : 596;
+        n.x = cx + Math.cos(ang) * ringR; n.y = cy + Math.sin(ang) * ringR;
       });
 
  const pathSet = new Set(state.goalId ? collectPathIds(state.goalId) : []);
@@ -2612,3 +2613,19 @@ if (_origShowTermPopupV10) {
     })
     .catch(() => {});
 })();
+
+// === V12: Pure Branch Focus Mode from Skins Menu ===
+state.branchFocusDir = state.branchFocusDir || '';
+function startBranchFocus(dir) {
+  if (!dir || !LEARN_DIRS.includes(dir)) return;
+  state.branchFocusDir = dir;
+  state.dir = dir;
+  state.onlyBookmarks = false;
+  state.query = '';
+  const search = document.getElementById('course-search');
+  if (search) search.value = '';
+  state.treeMode = 'list';
+  switchTab('tree');
+  setTreeMode('list', true);
+  showToast('Фокус на ветке: ' + ((DIR_META[dir] && DIR_META[dir].short) || dir));
+}

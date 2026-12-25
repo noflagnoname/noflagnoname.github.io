@@ -1,10 +1,14 @@
 {
   "app": "git-skill-tree",
-  "version": "ver.245-v10",
-  "mediaVersion": "2026-12-24-v10",
+  "version": "ver.245-v12",
+  "mediaVersion": "2026-12-25-v12-soft-touch",
   "cdnBase": "https://noflagnoname.github.io/noflagnoname.github.io/media/",
   "fallback": "tts",
   "cachePolicy": "cache-first-with-version-check",
   "coursesCount": 114,
-  "scenesCount": 457
+  "scenesCount": 457,
+  "iconsCount": 31,
+  "iconsDir": "assets/icons/",
+  "iconsVersion": "v1.1-dieter-rams-matte",
+  "updatedAt": "2026-12-25"
 }
