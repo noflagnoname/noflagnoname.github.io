@@ -59,7 +59,7 @@ for (const course of courses) {
 }  
   
 if (courses.length !== 114) errors.push(`Expected 114 courses, found ${courses.length}`);  
-if (sceneCount !== 553) errors.push(`Expected 553 scenes, found ${sceneCount}`);  
+if (sceneCount !== 685) errors.push(`Expected 685 scenes, found ${sceneCount}`);  
 if (quizCount !== 570) errors.push(`Expected 570 quiz questions, found ${quizCount}`);  
   
 if (errors.length) {  
