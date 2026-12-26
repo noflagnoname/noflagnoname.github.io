@@ -38,3 +38,24 @@
 - IUPAC и NIST — стандартизированные или официальные технические источники.
 - NIH/NHGRI, NCBI и IPCC — профильные научные/официальные источники.
 - Обзоры PMC использованы для тем, где важно показать не только предполагаемый механизм, но и ограничения текущей доказательной базы.
+
+## Дополнительные источники и стандарты (ревизия v13)
+
+19. IEC 60038 / ГОСТ 29322-2014 — стандартные номинальные напряжения 230/400 В в трёхфазных сетях.
+20. Ashby, N. (2003), *Relativity in the Global Positioning System*, *Living Reviews in Relativity* — вклад СТО (−7 мкс/сут) и ОТО (+45 мкс/сут) в суммарную поправку GPS (~+38 мкс/сут).
+21. Hagger, M. S. et al. (2016), *A Multilab Preregistered Replication of the Ego-Depletion Effect*, *Perspectives on Psychological Science* — критика модели «истощения глюкозы» самоконтроля.
+22. Lally, P. et al. (2010), *How are habits formed*, *European Journal of Social Psychology* — разброс формирования привычек (в среднем ~66 дней).
+23. Wood, W., & Rünger, D. (2016), *Psychology of Habit*, *Annual Review of Psychology* — перенос автоматизированных действий в базальные ганглии.
+24. Ostrom, E. (1990), *Governing the Commons* — принципы устойчивого самоуправления общими ресурсами.
+25. Barratt, D. et al. (2016), *Does the Kuleshov Effect Really Exist?*, *Perception* — условия воспроизводимости эффекта Кулешова.
+26. W3C, *Web Content Accessibility Guidelines (WCAG) 2.2* — требования к контрастности текста и доступности UI.
+27. Ottosson, B. (2020), *A perceptual color space for image processing (OKLab/OKLCH)* — перцептивная равномерность светлоты.
+28. Sender, R., Fuchs, S., & Milo, R. (2016), *Revised Estimates for the Number of Human and Bacteria Cells in the Body*, *PLoS Biology*.
+29. Cowan, N. (2001), *The magical number 4 in short-term memory*, *Behavioral and Brain Sciences*.
+30. Cleveland, W. S., & McGill, R. (1984), *Graphical Perception*, *Journal of the American Statistical Association*.
+31. NIST (2024), *Post-Quantum Cryptography Standards (FIPS 203, 204, 205)* — стандарты ML-KEM, ML-DSA и SLH-DSA.
+32. RFC 9110 (HTTP Semantics) & RFC 9114 (HTTP/3) — спецификации HTTP и транспорта QUIC поверх UDP.
+33. Open Science Collaboration (2015), *Estimating the reproducibility of psychological science*, *Science*.
+34. Tversky, A., & Kahneman, D. (1981), *The Framing of Decisions and the Psychology of Choice*, *Science*.
+35. Buolamwini, J., & Gebru, T. (2018), *Gender Shades*, *PMLR* — аудит метрик по подгруппам (slice evaluation).
+36. OWASP, *Top 10 for Large Language Model Applications* — риски prompt injection и надёжности RAG.

@@ -60,11 +60,9 @@ function renderDailyCards() {
   host.innerHTML =
     '<div class="panel-card"><div class="panel-title"><span>Повторение дня</span></div>' +
     '<p class="daily-note">' + (done ? 'Сегодня уже повторил. Возвращайся завтра.' : ready ? 'Вопросы по темам, где были ошибки, и по пройденным.' : 'Откроется после первого урока или квиза.') + '</p>' +
-    '<button type="button" class="btn-primary" style="width:100%" onclick="startDailyReview()"' + (ready ? '' : ' disabled') + '>' + (done ? 'Повторить ещё раз' : 'Повторить') + '</button></div>' +
-    '<div class="panel-card"><div class="panel-title"><span>Боссы направлений</span><span>' + wins.length + '/' + CORE_DIRS.length + '</span></div>' +
-    '<p class="daily-note">Испытание без лекции. Ответь верно на 80% и получи скин направления.</p><div class="boss-grid">' +
-    CORE_DIRS.map((d, i) => '<button type="button" class="boss-btn' + (wins.includes(d) ? ' won' : '') + '" onclick="startBranchBossQuiz(CORE_DIRS[' + i + '])">' + (wins.includes(d) ? '✓ ' : '') + esc((DIR_META[d] && DIR_META[d].short) || d) + '</button>').join('') +
-    '</div></div>';
+    '<button type="button" class="btn-primary" style="width:100%" onclick="startDailyReview()"' + (ready ? '' : ' disabled') + '>' + (done ? 'Повторить ещё раз' : 'Повторить') + '</button></div>';
+  renderBossCard();
+
 }
 
 const baseRenderHome = renderHome;
@@ -131,3 +129,22 @@ function addDiagram() {
 }
 new MutationObserver(addDiagram).observe(document.getElementById('vp-scene-vis'), { childList: true });
 applyTopicIcons();
+
+function renderBossCard() {
+  const view = document.querySelector('[data-view="quizzes"], #view-quizzes, #tab-quizzes');
+  if (!view) return;
+  let host = document.getElementById('boss-card');
+  if (!host) { host = document.createElement('div'); host.id = 'boss-card'; view.appendChild(host); }
+  const wins = getBossWins();
+  host.innerHTML =
+    '<div class="panel-card"><div class="panel-title"><span>Боссы направлений</span><span>' + wins.length + '/' + CORE_DIRS.length + '</span></div>' +
+    '<p class="daily-note">Испытание без лекции. Ответь верно на 80% и получи скин направления.</p><div class="boss-grid">' +
+    CORE_DIRS.map((d, i) => '<button type="button" class="boss-btn' + (wins.includes(d) ? ' won' : '') + '" onclick="startBranchBossQuiz(CORE_DIRS[' + i + '])">' + (wins.includes(d) ? '✓ ' : '') + esc((DIR_META[d] && DIR_META[d].short) || d) + '</button>').join('') +
+    '</div></div>';
+}
+renderBossCard();
+// термин в уроке: сначала метка, по нажатию подробности
+document.addEventListener('click', ev => {
+  const pop = ev.target.closest('.vp-term-popup');
+  if (pop && !ev.target.closest('button')) pop.classList.toggle('open');
+});

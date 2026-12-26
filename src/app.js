@@ -22,7 +22,8 @@
  };
 
  const BRIDGE_ANGLES = {
- 'bridge_ml': -115.7143,
+ 'bridge_ml': -112.5,
+ 'bridge_data': -101.5,
  'bridge_mp': -64.2857,
  'bridge_energy': -12.8571,
  'bridge_biotech': 38.5714,
@@ -30,6 +31,8 @@
  'bridge_story': 141.4286,
  'bridge_vibecode': 192.8571
  };
+ const RADIAL_VIEW_PAD = 80;
+ const RADIAL_VIEW_SIZE = 1360;
 
  const TIER_RADII = { 1: 148, 2: 244, 3: 344, 4: 438, 5: 530 };
 
@@ -88,7 +91,7 @@
  const NODE_MAP = {};
  SKILL_NODES.forEach((n, idx) => { n._idx = idx; NODE_MAP[n.id] = n; });
 
- const QUICK_GOALS = ['bridge_ml', 'bridge_vibecode', 'bridge_story', 'bridge_energy', 'bridge_biotech', 'bridge_mp', 'bridge_neuro'];
+ const QUICK_GOALS = ['bridge_ml', 'bridge_data', 'bridge_vibecode', 'bridge_story', 'bridge_energy', 'bridge_biotech', 'bridge_mp', 'bridge_neuro'];
  const FRESH_IDS = [801, 33, 806, 108, 709, 14];
  const DEFAULT_SCENE_DUR = 9;
  const RING_CIRCUMFERENCE = 87.96;
@@ -149,7 +152,9 @@
  let days = clampNum(readStorage('v231_streak_days', '1'), 1, 9999, 1);
  if (!last) { writeStorage('v231_last_visit', today); writeStorage('v231_streak_days', '1'); return 1; }
  if (last !== today) {
- const diff = Math.round((Date.parse(today + 'T00:00:00') - Date.parse(last + 'T00:00:00')) / 86400000);
+ const [ty, tm, td] = today.split('-').map(Number);
+ const [ly, lm, ld] = last.split('-').map(Number);
+ const diff = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(ly, lm - 1, ld)) / 86400000);
  days = diff === 1 ? days + 1 : 1;
  writeStorage('v231_last_visit', today); writeStorage('v231_streak_days', String(days));
  }
@@ -477,10 +482,10 @@
  if (!vpEl) return;
  const r = vpEl.getBoundingClientRect();
  if (!r.width || !r.height) return;
- const s = Math.min(r.width / 1200, r.height / 1200) * 0.96;
+ const s = Math.min(r.width / RADIAL_VIEW_SIZE, r.height / RADIAL_VIEW_SIZE) * 0.96;
  radialView.scale = Math.max(radialView.minScale, Math.min(0.85, s));
- radialView.tx = (r.width - 1200 * radialView.scale) / 2;
- radialView.ty = (r.height - 1200 * radialView.scale) / 2;
+ radialView.tx = (r.width - RADIAL_VIEW_SIZE * radialView.scale) / 2;
+ radialView.ty = (r.height - RADIAL_VIEW_SIZE * radialView.scale) / 2;
  applyRadialTransform();
  }
  function focusSectorIdx(i) {
@@ -495,8 +500,8 @@
  const targetX = 600 + Math.cos(rad) * 300;
  const targetY = 600 + Math.sin(rad) * 300;
  radialView.scale = Math.max(0.75, Math.min(1.05, Math.min(r.width, r.height) / 470));
- radialView.tx = r.width / 2 - targetX * radialView.scale;
- radialView.ty = r.height / 2 - targetY * radialView.scale;
+ radialView.tx = r.width / 2 - (targetX + RADIAL_VIEW_PAD) * radialView.scale;
+ radialView.ty = r.height / 2 - (targetY + RADIAL_VIEW_PAD) * radialView.scale;
  applyRadialTransform();
  }
  function zoomRadial(delta) {
@@ -608,7 +613,7 @@
       // междисциплинарные темы: ровное внешнее кольцо
       SKILL_NODES.filter(n => n.type === 'combo').forEach((n, i, all) => {
         const ang = (-90 + (i + 0.5) * 360 / all.length) * Math.PI / 180;
-        const ringR = (i % 2 === 0) ? 578 : 596;
+        const ringR = (i % 2 === 0) ? 566 : 588;
         n.x = cx + Math.cos(ang) * ringR; n.y = cy + Math.sin(ang) * ringR;
       });
 
@@ -703,7 +708,7 @@
 
  let reqHtml = '';
  if (n.requires && n.requires.length) {
- reqHtml = '<div style="font-size:12px;font-weight:900;color:var(--muted);margin-top:8px;">Нужно до этого:</div><div class="req-list">' +
+ reqHtml = '<div style="font-size:0.75rem;font-weight:900;color:var(--muted);margin-top:8px;">Нужно до этого:</div><div class="req-list">' +
  n.requires.map(rid => {
  const rn = getNode(rid);
  if (!rn) return '';
@@ -716,7 +721,7 @@
  const unlocks = getUnlocks(n.id);
  let unlockHtml = '';
  if (unlocks.length) {
- unlockHtml = '<div style="font-size:12px;font-weight:900;color:var(--muted);margin-top:6px;">Открывает дальше:</div><div class="req-list">' +
+ unlockHtml = '<div style="font-size:0.75rem;font-weight:900;color:var(--muted);margin-top:6px;">Открывает дальше:</div><div class="req-list">' +
  unlocks.map(un => {
  const uDone = isNodeDone(un);
  return '<div class="req-row ' + (uDone ? 'ok' : '') + '" onclick="openSkillNodeSheet(' + un._idx + ')">' +
@@ -733,7 +738,7 @@
  : '<button class="btn-orange" type="button" onclick="setGoalByIdx(' + n._idx + ')">★ Сделать целью на Главной (' + pathLen + ' шаг.)</button>';
 
  document.getElementById('sheet-body').innerHTML =
- '<p style="margin:0 0 10px;font-size:13.5px;font-weight:700;color:var(--ink-2);line-height:1.42;">' + esc(desc) + '</p>' +
+ '<p style="margin:0 0 10px;font-size:0.84375rem;font-weight:700;color:var(--ink-2);line-height:1.42;">' + esc(desc) + '</p>' +
  primaryBtn + goalBtn + reqHtml + unlockHtml;
  document.getElementById('track-sheet').classList.remove('hidden');
  }
@@ -748,7 +753,7 @@
  document.getElementById('sheet-title').textContent = (m ? m.short : dir) + ' (' + doneCnt + '/' + list.length + ')';
  document.getElementById('sheet-body').innerHTML =
  '<div class="course-list">' + list.map(c => courseCardHtml(c)).join('') + '</div>' +
- (learnIdx >= 0 ? '<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;"><button class="btn-primary" style="width:100%;" type="button" onclick="closeDirSheet(); startBranchBossQuiz(LEARN_DIRS[' + learnIdx + '])">Босс-проверка ветки (7 вопр.)</button><button class="btn-secondary" style="width:100%;" type="button" onclick="closeDirSheet(); startDirQuizIdx(' + learnIdx + ')">Пройти квиз по разделу (' + countDirQuizzes(dir) + ' вопр.)</button></div>' : '');
+ (learnIdx >= 0 ? '<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;"><button class="btn-primary" style="width:100%;" type="button" onclick="closeDirSheet(); startBranchBossQuiz(LEARN_DIRS[' + learnIdx + '])">Босс-проверка ветки (' + getBranchBossQuestions(dir).length + ' вопр.)</button><button class="btn-secondary" style="width:100%;" type="button" onclick="closeDirSheet(); startDirQuizIdx(' + learnIdx + ')">Пройти квиз по разделу (' + countDirQuizzes(dir) + ' вопр.)</button></div>' : '');
  document.getElementById('track-sheet').classList.remove('hidden');
  }
  function closeDirSheet(ev) {
@@ -908,14 +913,14 @@
  document.getElementById('friends-list').innerHTML = state.friends.length
  ? state.friends.map((f, i) => (
  '<div class="friend-row"><div class="friend-left"><div class="friend-ava">' + esc(String(f.name || '?').replace(/^@/, '').slice(0, 1).toUpperCase() || '?') + '</div>' +
- '<div><div style="font-size:13.5px;font-weight:800;">' + esc(f.name) + '</div><div style="font-size:11px;color:var(--muted);font-weight:700;">Локально • ' + clampNum(f.done, 0, COURSES.length, 0) + '/' + COURSES.length + '</div></div></div>' +
+ '<div><div style="font-size:0.84375rem;font-weight:800;">' + esc(f.name) + '</div><div style="font-size:0.6875rem;color:var(--muted);font-weight:700;">Локально • ' + clampNum(f.done, 0, COURSES.length, 0) + '/' + COURSES.length + '</div></div></div>' +
  '<button class="del-btn" type="button" onclick="removeFriend(' + i + ')" aria-label="Удалить">' + ICONS.trash + '</button></div>'
  )).join('')
  : '<div class="empty-box">Список честно пуст — никаких ботов. Добавь друзей по нику ниже.</div>';
 
  document.getElementById('chat-list').innerHTML = state.chat.length
  ? state.chat.map((m, i) => (
- '<div class="msg-row"><div style="min-width:0;"><div style="font-size:13px;font-weight:700;word-break:break-word;">' + esc(m.text) + '</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">' + esc(m.time || '') + '</div></div>' +
+ '<div class="msg-row"><div style="min-width:0;"><div style="font-size:0.8125rem;font-weight:700;word-break:break-word;">' + esc(m.text) + '</div><div style="font-size:0.6875rem;color:var(--muted);margin-top:2px;">' + esc(m.time || '') + '</div></div>' +
  '<button class="del-btn" type="button" onclick="removeMsg(' + i + ')" aria-label="Удалить">' + ICONS.trash + '</button></div>'
  )).join('')
  : '<div class="empty-box">Заметок пока нет — сохраняй сюда мысли по темам.</div>';
@@ -944,15 +949,19 @@
  try { navigator.clipboard.writeText(txt).then(() => showToast('Приглашение скопировано')).catch(() => showToast('Скопируй вручную')); }
  catch (e) { showToast('Скопируй вручную'); }
  }
+ let resetArmTimer = null;
  function handleResetProgress() {
  const btn = document.getElementById('reset-btn');
  if (!state.resetArmed) {
  state.resetArmed = true; btn.textContent = 'Точно сбросить? Нажми ещё раз';
- setTimeout(() => { state.resetArmed = false; if (btn) btn.textContent = 'Сбросить прогресс'; }, 4000);
+ clearTimeout(resetArmTimer);
+ resetArmTimer = setTimeout(() => { state.resetArmed = false; if (btn) btn.textContent = 'Сбросить прогресс'; }, 4000);
  return;
  }
- state.completed = []; state.bookmarks = []; state.introDone = false; state.blitzDone = 0; state.quizBest = {}; state.goalId = 'bridge_ml'; state.resetArmed = false; writeStorage('v238_srs_map', '{}'); writeStorage('v238_lesson_pos', '{}'); writeStorage('v245_caught_terms', '[]');
- btn.textContent = 'Сбросить прогресс'; saveState(); updateProgressBadges(); renderProfile(); showToast('Прогресс сброшен');
+ clearTimeout(resetArmTimer); resetArmTimer = null;
+ state.completed = []; state.bookmarks = []; state.introDone = false; state.blitzDone = 0; state.quizBest = {}; state.goalId = 'bridge_ml'; state.skin = 'explorer'; state.previewSkin = 'explorer'; state.resetArmed = false;
+ writeStorage('v238_srs_map', '{}'); writeStorage('v238_lesson_pos', '{}'); writeStorage('v245_caught_terms', '[]');
+ btn.textContent = 'Сбросить прогресс'; saveState(); applySkinToDOM(); updateProgressBadges(); renderProfile(); showToast('Прогресс сброшен');
  }
 
  /* === HYBRID AUDIO & PLAYER ENGINE === */
@@ -1158,6 +1167,8 @@
  vp.sceneDurs = course.scenes.map(() => vp.sceneDur);
  vp.elapsed = 0; vp.sceneIdx = 0; vp.lastSceneRendered = -1; vp.lastWordIdx = -1;
  vp.playing = true; vp.audioActive = false; vp.audioSrc = '';
+ if (typeof closeTermPopup === 'function') closeTermPopup();
+ lastAutoPopupKey = ''; lastShownTermKey = ''; shownTermKeysInCourse = new Set();
  toggleVoicePanel(false); applySkinToDOM();
  document.getElementById('vp-dir-pill').textContent = (DIR_META[course.dir] ? DIR_META[course.dir].short : course.dir);
  document.getElementById('vp-segs').innerHTML = course.scenes.map((_, i) => '<div class="vp-seg" onclick="jumpToScene(' + i + ', 0, true)"><div class="vp-seg-fill" id="vp-seg-' + i + '"></div></div>').join('');
@@ -1240,15 +1251,26 @@
  if (scrub) scrub.style.background = 'linear-gradient(to right, #4AD4C1 ' + totalPct.toFixed(1) + '%, rgba(255,255,255,0.22) ' + totalPct.toFixed(1) + '%)';
  if (vp.lastSceneRendered !== loc.idx) {
  vp.lastSceneRendered = loc.idx; vp.lastWordIdx = -1;
+ const moodEl = document.getElementById('vp-scene-mood');
+ if (moodEl) {
+   const MOOD_LABELS = { spark: 'Зацепка', wow: 'Вау-факт', think: 'Инсайт', cool: 'В деле', aha: 'Пример', warn: 'Ловушка' };
+   const mk = scene.mood && MOOD_LABELS[scene.mood] ? scene.mood : '';
+   moodEl.textContent = mk ? MOOD_LABELS[mk] : '';
+   moodEl.className = 'vp-mood-pill' + (mk ? (' ' + mk) : ' hidden');
+ }
  document.getElementById('vp-scene-h').textContent = scene.h;
  const vis = document.getElementById('vp-scene-vis');
  let visHtml = '';
  if (scene.v) visHtml = '<div class="vp-scene-formula">' + esc(scene.v) + '</div>';
  else if (Array.isArray(scene.ui)) visHtml = '<div class="vp-ui-pills">' + scene.ui.map(u => '<span class="vp-ui-pill">' + esc(u) + '</span>').join('') + '</div>';
- if (scene.ref) visHtml += '<div class="vp-scene-ref">Источник: ' + esc(scene.ref) + '</div>';
+ if (scene.fact) visHtml += '<button type="button" class="vp-fact-btn" onclick="openCurrentSceneFact(event)">Научный факт</button>';
+ if (scene.ref) {
+   const refLbl = scene.ref.indexOf(';') >= 0 ? 'Источники: ' : 'Источник: ';
+   visHtml += '<div class="vp-scene-ref">' + refLbl + esc(scene.ref) + '</div>';
+ }
  vis.innerHTML = visHtml;
  }
- const words = scene.t.split(' ');
+ const words = String(scene.t || '').trim().split(/\s+/).filter(Boolean);
  const activeIdx = Math.min(words.length - 1, Math.floor((scenePct / 100) * words.length));
  if (vp.lastWordIdx !== activeIdx) {
  vp.lastWordIdx = activeIdx;
@@ -1392,7 +1414,7 @@ let showCrossClusterEdges = false;
  document.getElementById('vp-stage').classList.add('hidden');
  document.getElementById('vp-controls').classList.add('hidden');
  document.getElementById('vp-quiz').classList.remove('hidden');
- toggleVoicePanel(false); renderQuizStep();
+ toggleVoicePanel(false); if (typeof closeTermPopup === 'function') closeTermPopup(); renderQuizStep();
  }
  function renderQuizStep() {
  const host = document.getElementById('vp-quiz');
@@ -1409,8 +1431,8 @@ let showCrossClusterEdges = false;
  host.innerHTML =
  '<div style="text-align:center;padding:18px 8px;">' +
  '<img src="' + asset.full + '" alt="Гит" style="width:154px;height:154px;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,0.4));margin-bottom:8px;" />' +
- '<div style="font-size:26px;font-weight:900;margin-bottom:6px;">' + vp.quizScore + ' из ' + list.length + ' верно!</div>' +
- '<div style="font-size:14px;color:rgba(255,255,255,0.72);font-weight:700;margin-bottom:16px;">' +
+ '<div style="font-size:1.625rem;font-weight:900;margin-bottom:6px;">' + vp.quizScore + ' из ' + list.length + ' верно!</div>' +
+ '<div style="font-size:0.875rem;color:rgba(255,255,255,0.72);font-weight:700;margin-bottom:16px;">' +
  (gainedXp > 0 ? 'Зачислено +' + gainedXp + ' XP в твой прогресс' : esc(ctx.title || 'Тренировка завершена')) +
  '</div><div class="quiz-summary-btn-row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="btn-primary" style="flex:1;min-width:140px;" type="button" onclick="closePlayer()">Готово</button><button class="btn-secondary" type="button" onclick="closePlayer();switchTab(\'tree\')">К дереву →</button></div></div>';
  return;
@@ -1419,7 +1441,7 @@ let showCrossClusterEdges = false;
  host.innerHTML =
  '<div class="quiz-mascot-bar"><img id="quiz-mascot-img" src="' + asset.full + '" alt="Гит" /><div>' +
  '<div class="quiz-dots">' + list.map((_, i) => '<span class="quiz-dot ' + (i === vp.quizIdx ? 'active' : (vp.quizMarks[i] || '')) + '"></span>').join('') + '</div>' +
- '<div style="font-size:12px;font-weight:800;color:rgba(255,255,255,0.75);" id="quiz-mascot-line">Вопрос ' + (vp.quizIdx + 1) + ' из ' + list.length + ' — погнали!</div>' +
+ '<div style="font-size:0.75rem;font-weight:800;color:rgba(255,255,255,0.75);" id="quiz-mascot-line">Вопрос ' + (vp.quizIdx + 1) + ' из ' + list.length + ' — погнали!</div>' +
  '</div></div>' +
  '<div class="quiz-q">' + esc(item.q) + '</div>' +
  '<div id="quiz-opts" style="display:flex;flex-direction:column;gap:9px;">' +
@@ -1490,9 +1512,9 @@ const GIT_FALLBACK_IMG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.or
  if (!main || document.getElementById('git-recovery-banner')) return;
  var banner = document.createElement('div');
  banner.id = 'git-recovery-banner';
- banner.style.cssText = 'margin:12px 0;padding:12px 14px;border-radius:16px;background:#FFF0E4;border:2px solid #EE8336;color:#1C2521;font-size:13px;font-weight:800;';
+ banner.style.cssText = 'margin:12px 0;padding:12px 14px;border-radius:16px;background:#FFF0E4;border:2px solid #EE8336;color:#1C2521;font-size:0.8125rem;font-weight:800;';
  var msg = (ev && ev.message) ? String(ev.message) : 'Ошибка скрипта';
- banner.innerHTML = '<div>Сбой в WebView: ' + msg.replace(/</g, '&lt;') + '</div>'
+ banner.innerHTML = '<div>Сбой в WebView: ' + esc(msg) + '</div>'
  + '<button type="button" onclick="location.reload()" style="margin-top:8px;padding:8px 12px;border-radius:12px;border:0;background:#249B8B;color:#fff;font-weight:900;cursor:pointer;">Перезагрузить</button>';
  main.prepend(banner);
  } catch (e) {}
@@ -1525,7 +1547,7 @@ const GIT_FALLBACK_IMG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.or
  setTimeout(function() {
  try {
  var tm = document.getElementById('track-map');
- if (tm && !tm.children.length && Array.isArray(window.COURSES) && window.COURSES.length) {
+ if (tm && !tm.children.length && typeof COURSES !== 'undefined' && Array.isArray(COURSES) && COURSES.length) {
  var sample = window.COURSES.slice(0, 6);
  tm.innerHTML = sample.map(function(c, i) {
  return '<button type="button" class="track-node-row pos-' + (i % 5) + '" onclick="openCourse(' + c.id + ')">'
@@ -1536,7 +1558,7 @@ const GIT_FALLBACK_IMG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.or
  }).join('');
  }
  var hf = document.getElementById('home-fresh');
- if (hf && !hf.children.length && Array.isArray(window.COURSES) && window.COURSES.length) {
+ if (hf && !hf.children.length && typeof COURSES !== 'undefined' && Array.isArray(COURSES) && COURSES.length) {
  var fresh = window.COURSES.slice(-6).reverse();
  hf.innerHTML = fresh.map(function(c) {
  return '<div class="fresh-card" onclick="openCourse(' + c.id + ')">'
@@ -1622,7 +1644,7 @@ function ensureOuterRing() {}
  const backup = {
  app: 'git-skill-tree',
  schemaVersion: 2,
- version: 'ver.245',
+ version: 'ver.246',
  exportedAt: new Date().toISOString(),
  data: {
  done: state.completed || [],
@@ -1743,7 +1765,7 @@ bossWins: readStorageJSON('v246_boss_wins', []),
  });
  storageUpdates['v238_lesson_pos'] = JSON.stringify(cleanPositions);
  }
- if (Array.isArray(d.bossWins)) storageUpdates['v246_boss_wins'] = JSON.stringify(d.bossWins.filter(x => CORE_DIRS.includes(x)));
+ if (Array.isArray(d.bossWins)) storageUpdates['v246_boss_wins'] = JSON.stringify(Array.from(new Set(d.bossWins.filter(x => typeof x === 'string' && CORE_DIRS.includes(x)))));
 if (d.streakDays !== undefined) {
  nextState.streakDays = Math.floor(clampNum(d.streakDays, 1, 9999, 1));
  storageUpdates['v231_streak_days'] = String(nextState.streakDays);
@@ -1924,7 +1946,8 @@ if (d.streakDays !== undefined) {
  halo.setAttribute('class', 'radial-avail-halo');
  halo.setAttribute('cx', n.x.toFixed(1));
  halo.setAttribute('cy', n.y.toFixed(1));
- halo.setAttribute('r', '22');
+ const nr = n.type === 'intro' ? 34 : (n.type === 'bridge' ? 25 : (n.type === 'combo' ? 19 : 17));
+ halo.setAttribute('r', String(nr + 7));
  svg.appendChild(halo);
  });
  };
@@ -1942,8 +1965,8 @@ if (d.streakDays !== undefined) {
  const r = vpEl.getBoundingClientRect();
  if (!r.width || !r.height) return;
  radialView.scale = Math.max(0.85, Math.min(1.15, Math.min(r.width, r.height) / 420));
- radialView.tx = r.width / 2 - n.x * radialView.scale;
- radialView.ty = r.height / 2 - n.y * radialView.scale;
+ radialView.tx = r.width / 2 - (n.x + RADIAL_VIEW_PAD) * radialView.scale;
+ radialView.ty = r.height / 2 - (n.y + RADIAL_VIEW_PAD) * radialView.scale;
  applyRadialTransform();
  }
 
@@ -2086,8 +2109,8 @@ if (d.streakDays !== undefined) {
  preloadAudioEl = new Audio();
  preloadAudioEl.preload = 'metadata';
  }
- if (preloadAudioEl.src !== nextScene.audio) {
- preloadAudioEl.src = nextScene.audio;
+ if (preloadAudioEl.getAttribute('src') !== nextScene.audio) {
+ preloadAudioEl.setAttribute('src', nextScene.audio);
  preloadAudioEl.load();
  }
  } catch (_) {}
@@ -2170,7 +2193,7 @@ let glossaryQuery = '';
 let termPopupTimer = null;
 let lastAutoPopupKey = '';
 let lastShownTermKey = '';
-let pausedByTermPopup = false;
+let shownTermKeysInCourse = new Set();
 
 function onGlossarySearch(val) {
  glossaryQuery = String(val || '').trim().toLowerCase();
@@ -2196,7 +2219,8 @@ function renderGlossary() {
   const sub = document.getElementById('glossary-sub');
   const list = Array.isArray(window.GLOSSARY) ? window.GLOSSARY : [];
   if (!host) return;
-  const caughtSet = new Set(typeof getCaughtTerms === 'function' ? getCaughtTerms() : []);
+  const validGlKeys = new Set(list.map(g => String(g.term || '').trim().toLowerCase()));
+  const caughtSet = new Set((typeof getCaughtTerms === 'function' ? getCaughtTerms() : []).filter(k => validGlKeys.has(k)));
   let chips = document.getElementById('glossary-chips');
   if (!chips) {
     chips = document.createElement('div');
@@ -2231,17 +2255,39 @@ function renderGlossary() {
  }).join('');
 }
 
+function escapeRegExp(s) {
+ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function termMatchesText(term, hay) {
+ const clean = String(term || '').replace(/\s*\([^)]*\)/g, '').trim().toLowerCase();
+ if (clean.length < 3) return false;
+ const stem = clean.length >= 6 && /[а-яё]/.test(clean) && clean.indexOf(' ') < 0 ? clean.slice(0, -1) : clean;
+ const re = new RegExp('(^|[^a-zа-яё0-9])' + escapeRegExp(stem), 'i');
+ return re.test(hay);
+}
+
 function showTermPopup(item, autoHideMs) {
  const popup = document.getElementById('vp-term-popup');
  if (!popup || !item) return;
- document.getElementById('vp-term-badge').textContent = item.cat || 'Термин';
- document.getElementById('vp-term-title').textContent = item.term;
- document.getElementById('vp-term-desc').textContent = item.desc;
+ const isFact = !!item.isFact;
+ popup.classList.toggle('is-fact', isFact);
+ document.getElementById('vp-term-badge').textContent = isFact ? 'Научный факт' : ('Термин • ' + (item.cat || 'Словарь'));
+ document.getElementById('vp-term-title').textContent = item.term || '';
+ document.getElementById('vp-term-desc').textContent = item.desc || '';
  popup.classList.remove('hidden');
  clearTimeout(termPopupTimer);
  if (autoHideMs && autoHideMs > 0) {
  termPopupTimer = setTimeout(() => closeTermPopup(), autoHideMs);
  }
+}
+
+function openCurrentSceneFact(ev) {
+ if (ev && ev.stopPropagation) ev.stopPropagation();
+ if (!vp.course) return;
+ const scene = vp.course.scenes[vp.sceneIdx];
+ if (!scene || !scene.fact) return;
+ showTermPopup({ isFact: true, term: scene.h, desc: scene.fact }, 6800);
 }
 
 function closeTermPopup() {
@@ -2250,16 +2296,23 @@ function closeTermPopup() {
  if (popup) popup.classList.add('hidden');
 }
 
-function findSceneTermMatch(scene, course) {
+function findSceneTermMatch(scene, course, excludeKeys) {
  const list = Array.isArray(window.GLOSSARY) ? window.GLOSSARY : [];
  if (!list.length || !scene) return null;
- const hay = ((scene.h || '') + ' ' + (scene.t || '')).toLowerCase();
+ const hay = ((scene.h || '') + ' ' + (scene.v || '') + ' ' + (scene.t || '')).toLowerCase();
+ const sceneTextNorm = String(scene.t || '').trim().toLowerCase();
+ const skip = excludeKeys || new Set();
+ let fallback = null;
  for (let i = 0; i < list.length; i++) {
  const g = list[i];
- const t = String(g.term || '').toLowerCase();
- if (t.length >= 4 && hay.includes(t)) return g;
+ const tKey = String(g.term || '').trim().toLowerCase();
+ if (!tKey || skip.has(tKey)) continue;
+ if (String(g.desc || '').trim().toLowerCase() === sceneTextNorm) continue;
+ if (!termMatchesText(g.term, hay)) continue;
+ if (course && g.courseId === course.id) return g;
+ if (!fallback) fallback = g;
  }
- return null;
+ return fallback;
 }
 
 const _origRenderVideoFrameV7 = typeof renderVideoFrame === 'function' ? renderVideoFrame : null;
@@ -2272,12 +2325,17 @@ if (_origRenderVideoFrameV7) {
  const scene = vp.course.scenes[loc.idx];
  const key = String(vp.course.id) + ':' + String(loc.idx);
  if (key !== lastAutoPopupKey) {
- const match = findSceneTermMatch(scene, vp.course);
- const termKey = match ? String(match.term || '').toLowerCase() : '';
- if (match && termKey && termKey !== lastShownTermKey) {
  lastAutoPopupKey = key;
+ if (scene && scene.fact && (loc.idx === 1 || loc.idx === 3)) {
+ showTermPopup({ isFact: true, term: scene.h, desc: scene.fact }, 5600);
+ } else {
+ const match = findSceneTermMatch(scene, vp.course, shownTermKeysInCourse);
+ const termKey = match ? String(match.term || '').trim().toLowerCase() : '';
+ if (match && termKey) {
  lastShownTermKey = termKey;
- showTermPopup(match, 4600);
+ shownTermKeysInCourse.add(termKey);
+ showTermPopup(match, 4800);
+ }
  }
  }
  }
@@ -2291,6 +2349,7 @@ if (_origClosePlayerV7) {
  closeTermPopup();
  lastAutoPopupKey = '';
  lastShownTermKey = '';
+ shownTermKeysInCourse = new Set();
  return _origClosePlayerV7.apply(this, arguments);
  };
 }
@@ -2369,7 +2428,7 @@ function markTermCaught(term) {
 const _origShowTermPopupV8 = typeof showTermPopup === 'function' ? showTermPopup : null;
 if (_origShowTermPopupV8) {
  showTermPopup = function(item, autoHideMs) {
- if (item && item.term) markTermCaught(item.term);
+ if (item && !item.isFact && item.term) markTermCaught(item.term);
  return _origShowTermPopupV8.apply(this, arguments);
  };
 }
@@ -2379,9 +2438,11 @@ const _origRenderGlossaryV8 = typeof renderGlossary === 'function' ? renderGloss
 if (_origRenderGlossaryV8) {
  renderGlossary = function() {
  _origRenderGlossaryV8.apply(this, arguments);
- const caught = new Set(getCaughtTerms());
+ const totalList = Array.isArray(window.GLOSSARY) ? window.GLOSSARY : [];
+ const validGlSet = new Set(totalList.map(g => String(g.term || '').trim().toLowerCase()));
+ const caught = new Set(getCaughtTerms().filter(k => validGlSet.has(k)));
  const pill = document.getElementById('glossary-caught-pill');
- const total = Array.isArray(window.GLOSSARY) ? window.GLOSSARY.length : 0;
+ const total = totalList.length;
  if (pill) pill.textContent = 'Поймано в уроках: ' + caught.size + ' из ' + total;
  const host = document.getElementById('glossary-list');
  if (host) {
@@ -2548,7 +2609,7 @@ if (_origOpenSkillNodeSheetV10) {
  const pathLen = collectPathIds(n.id).length;
  const impact = document.createElement('div');
  impact.className = 'v10-impact-banner';
- impact.style.cssText = 'margin:8px 0 12px;padding:9px 12px;border-radius:14px;background:var(--teal-soft);color:var(--teal-ink);font-size:12px;font-weight:800;';
+ impact.style.cssText = 'margin:8px 0 12px;padding:9px 12px;border-radius:14px;background:var(--teal-soft);color:var(--teal-ink);font-size:0.75rem;font-weight:800;';
  impact.textContent = 'Эффект: открывает ' + unlocks.length + ' тем • длина маршрута: ' + pathLen + ' шаг.';
  body.prepend(impact);
  };
@@ -2573,7 +2634,7 @@ if (_origRenderProfileV10) {
  return;
  }
  card.innerHTML = '<div class="panel-title"><span>Слабые темы (SRS)</span><button type="button" class="section-link" onclick="startBlitzQuiz()">Блиц-повтор</button></div>' +
- weak.map(w => '<div class="friend-row" style="cursor:pointer;" onclick="openCourse(' + w.id + ')"><div><div style="font-size:13.5px;font-weight:800;">' + esc(w.title) + '</div><div style="font-size:11px;color:var(--muted);font-weight:700;">' + esc(w.dir) + '</div></div><span class="tiny-badge">' + w.wrong + ' ош.</span></div>').join('');
+ weak.map(w => '<div class="friend-row" style="cursor:pointer;" onclick="openCourse(' + w.id + ')"><div><div style="font-size:0.84375rem;font-weight:800;">' + esc(w.title) + '</div><div style="font-size:0.6875rem;color:var(--muted);font-weight:700;">' + esc(w.dir) + '</div></div><span class="tiny-badge">' + w.wrong + ' ош.</span></div>').join('');
  };
 }
 
@@ -2583,16 +2644,19 @@ if (_origShowTermPopupV10) {
  showTermPopup = function(item, autoHideMs) {
  const res = _origShowTermPopupV10.apply(this, arguments);
  const popup = document.getElementById('vp-term-popup');
- if (popup && item && item.term) {
+ if (popup && item) {
  let btn = popup.querySelector('.vp-term-dict-btn');
  if (!btn) {
  btn = document.createElement('button');
  btn.type = 'button';
  btn.className = 'vp-term-dict-btn';
- btn.style.cssText = 'margin-top:8px;border:0;background:transparent;color:#8CF1E3;font-weight:800;font-size:12px;cursor:pointer;padding:0;';
+ btn.style.cssText = 'margin-top:8px;border:0;background:transparent;color:#8CF1E3;font-weight:800;font-size:0.75rem;cursor:pointer;padding:0;';
  btn.textContent = 'Открыть в словаре →';
  popup.appendChild(btn);
  }
+ const isFact = !!item.isFact;
+ btn.classList.toggle('hidden', isFact || !item.term);
+ if (!isFact && item.term) {
  const termToFind = item.term;
  btn.onclick = function() {
  closePlayer();
@@ -2601,6 +2665,7 @@ if (_origShowTermPopupV10) {
  if (inp) inp.value = termToFind;
  if (typeof onGlossarySearch === 'function') onGlossarySearch(termToFind);
  };
+ }
  }
  return res;
  };

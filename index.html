@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>Гит — Дерево навыков (ver.245 • V12 Branch Focus)</title>
+ <title>Гит — Дерево навыков (ver.246 • V13 SciPop)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./assets/app/icon-180.png" />
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,7 +35,7 @@
  <span id="top-xp">0 XP</span>
  </button>
  <button id="theme-toggle-btn" class="stat-pill" type="button" onclick="toggleTheme()" title="Светлая / тёмная тема">🌙</button>
- <button class="ring-btn" type="button" onclick="switchTab('profile')" title="Прогресс и скины">
+ <button class="ring-btn" type="button" onclick="switchTab('profile')" title="Прогресс и скины" aria-label="Прогресс и скины">
  <svg width="34" height="34" viewBox="0 0 34 34">
  <circle class="ring-bg" cx="17" cy="17" r="14" fill="none" stroke-width="3.2" />
  <circle id="top-ring-fg" class="ring-fg" cx="17" cy="17" r="14" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 17 17)" />
@@ -76,7 +76,7 @@
  <div id="nsc-badge" class="nsc-badge">→</div>
  </div>
  <div class="path-filter-bar">
- <span id="home-path-meta" style="font-size:12px;font-weight:800;color:var(--muted);"></span>
+ <span id="home-path-meta" style="font-size:0.75rem;font-weight:800;color:var(--muted);"></span>
  <button id="hide-done-btn" class="mini-toggle" type="button" onclick="toggleHideDone()">Скрыть пройденные</button>
  </div>
  <div id="track-map" class="track-map"></div>
@@ -88,7 +88,7 @@
  <div id="home-fresh" class="fresh-strip"></div>
  </section>
 
- <!-- TREE (Radial 77-node Constellation + List Mode) -->
+ <!-- TREE (Radial 115-node Constellation + List Mode) -->
  <section id="tab-tree" class="tab-pane">
  <div class="page-head">
  <h1 class="page-title">Дерево навыков</h1>
@@ -110,7 +110,7 @@
  <div id="sector-strip" class="sector-strip"></div>
  <div id="radial-viewport" class="radial-wrap">
  <div id="radial-stage" class="radial-stage">
- <svg id="radial-tree-svg" class="radial-svg" viewBox="0 0 1200 1200" aria-label="Круглое дерево навыков"></svg>
+ <svg id="radial-tree-svg" class="radial-svg" viewBox="-80 -80 1360 1360" aria-label="Круглое дерево навыков"></svg>
  </div>
  <div class="tree-controls">
  <button class="tree-ctrl-btn" type="button" onclick="zoomRadial(0.24)" aria-label="Приблизить">+</button>
@@ -128,10 +128,10 @@
  </div>
  <div id="tree-goal-bar" class="panel-card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
  <div style="min-width:0;">
- <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;">Текущая цель</div>
- <div id="tree-goal-name" style="font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Машинное обучение</div>
+ <div style="font-size:0.6875rem;font-weight:800;color:var(--muted);text-transform:uppercase;">Текущая цель</div>
+ <div id="tree-goal-name" style="font-size:0.90625rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Машинное обучение</div>
  </div>
- <button id="tree-goal-clear" class="btn-secondary hidden" type="button" style="padding:7px 12px;font-size:12px;" onclick="clearGoal()">Сбросить</button>
+ <button id="tree-goal-clear" class="btn-secondary hidden" type="button" style="padding:7px 12px;font-size:0.75rem;" onclick="clearGoal()">Сбросить</button>
  </div>
  </div>
 
@@ -164,7 +164,7 @@
  <img id="quiz-hero-mascot" class="hero-mascot" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23E0F4F0'/%3E%3Cellipse cx='60' cy='66' rx='30' ry='22' fill='%23249B8B'/%3E%3Cellipse cx='74' cy='64' rx='22' ry='11' fill='%23EE8336'/%3E%3Ccircle cx='50' cy='58' r='5' fill='%231C2521'/%3E%3Ccircle cx='51.5' cy='56.5' r='1.8' fill='%23FFFFFF'/%3E%3C/svg%3E" alt="Гит" draggable="false" />
  <div class="hero-card">
  <div class="hero-badge">Блиц-тренажёр</div>
- <h2 class="hero-title" style="font-size:21px;">5 случайных вопросов</h2>
+ <h2 class="hero-title" style="font-size:1.3125rem;">5 случайных вопросов</h2>
  <p id="quiz-hero-sub" class="hero-sub">Со всех курсов • +50 XP за прохождение</p>
  <button class="btn-primary" type="button" onclick="startBlitzQuiz()">
  <span>Запустить блиц</span>
@@ -224,7 +224,7 @@
  <div class="panel-card">
  <h3 class="panel-title">
  <span>Друзья (<span id="friends-count">0</span>)</span>
- <button class="btn-secondary" type="button" style="padding:5px 10px;font-size:11.5px;" onclick="copyInvite()">Пригласить</button>
+ <button class="btn-secondary" type="button" style="padding:5px 10px;font-size:0.71875rem;" onclick="copyInvite()">Пригласить</button>
  </h3>
  <form class="inline-form" onsubmit="addFriendSubmit(event)">
  <input id="friend-input" type="text" placeholder="Ник друга..." maxlength="28" />
@@ -243,7 +243,7 @@
  </div>
 
  <div class="panel-card" style="display:flex;flex-direction:column;gap:9px;">
- <h3 class="panel-title" style="margin:0;"><span>Настройки</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">ver.245 • V12 Branch Focus</span></h3>
+ <h3 class="panel-title" style="margin:0;"><span>Настройки</span><span style="font-family:var(--font-mono);font-size:0.6875rem;color:var(--muted);">ver.246 • V13 SciPop</span></h3>
  <button class="btn-secondary" type="button" style="width:100%;" onclick="openVoiceSettingsGlobal()">Настроить озвучку (MP3 / голос)</button>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
  <button class="btn-secondary" type="button" onclick="exportProgressJSON()">Экспорт JSON</button>
@@ -316,7 +316,7 @@
 
  <div id="vp-voice-panel" class="vp-voice-panel hidden">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
- <strong style="font-size:13px;">Источник озвучки</strong>
+ <strong style="font-size:0.8125rem;">Источник озвучки</strong>
  <span id="vp-source-badge" class="vp-src-badge tts">Голос браузера</span>
  </div>
  <div class="vp-mode-row">
@@ -339,6 +339,7 @@
  </div>
  </div>
  <div class="vp-scene-card">
+ <div id="vp-scene-mood" class="vp-mood-pill hidden"></div>
  <div id="vp-scene-h" class="vp-scene-h">Заголовок</div>
  <div id="vp-scene-vis"></div>
  </div>
