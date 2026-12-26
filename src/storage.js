@@ -1,5 +1,5 @@
 // Единый слой хранения данных и миграций (День 1)
-const STORAGE_SCHEMA_VERSION = 2;
+const STORAGE_SCHEMA_VERSION = 3;
 const STORAGE_VERSION_KEY = 'git_storage_schema_version';
 
 const LEGACY_KEYS = {
@@ -13,7 +13,8 @@ const LEGACY_KEYS = {
  streakDays: 'v231_streak_days',
  lastVisit: 'v231_last_visit',
  srsMap: 'v238_srs_map',
- lessonPos: 'v238_lesson_pos'
+ lessonPos: 'v238_lesson_pos',
+ quizBest: 'v231_quiz_best'
 };
 
 function migrateStorageIfNeeded() {
@@ -53,6 +54,31 @@ function migrateStorageIfNeeded() {
  }
  }
  });
+ }
+
+ // Миграция 2 -> 3: объединение «Цели на стыке» и «Междисциплинарные темы» в единый слой «Стык наук»
+ if (currentVer < 3) {
+ const qbRaw = localStorage.getItem(LEGACY_KEYS.quizBest);
+ if (qbRaw) {
+ try {
+ const qb = JSON.parse(qbRaw);
+ if (qb && typeof qb === 'object' && !Array.isArray(qb)) {
+ const oldA = typeof qb['dir:Цели на стыке'] === 'number' ? qb['dir:Цели на стыке'] : 0;
+ const oldB = typeof qb['dir:Междисциплинарные темы'] === 'number' ? qb['dir:Междисциплинарные темы'] : 0;
+ if ('dir:Цели на стыке' in qb || 'dir:Междисциплинарные темы' in qb) {
+ const prevMerged = typeof qb['dir:Стык наук'] === 'number' ? qb['dir:Стык наук'] : 0;
+ qb['dir:Стык наук'] = Math.max(prevMerged, oldA + oldB);
+ delete qb['dir:Цели на стыке'];
+ delete qb['dir:Междисциплинарные темы'];
+ localStorage.setItem(LEGACY_KEYS.quizBest, JSON.stringify(qb));
+ }
+ }
+ } catch (_) {}
+ }
+ const oldOuterFlag = localStorage.getItem('v249_tree_show_combos');
+ if (oldOuterFlag !== null && localStorage.getItem('v251_tree_show_all_junctions') === null) {
+ localStorage.setItem('v251_tree_show_all_junctions', oldOuterFlag);
+ }
  }
 
  localStorage.setItem(STORAGE_VERSION_KEY, String(STORAGE_SCHEMA_VERSION));

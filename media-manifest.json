@@ -1,15 +1,18 @@
 {
   "app": "git-skill-tree",
-  "version": "ver.246-v13-scipop",
-  "mediaVersion": "2026-12-26-v13-scipop",
+  "version": "ver.251-v18-3layers",
+  "mediaVersion": "2026-12-26-v18-3layers",
   "cdnBase": "https://noflagnoname.github.io/media/",
   "fallback": "tts",
   "cachePolicy": "cache-first-with-version-check",
-  "coursesCount": 114,
-  "scenesCount": 685,
+  "coursesCount": 157,
+  "scenesCount": 943,
   "iconsCount": 31,
   "iconsDir": "assets/icons/",
   "iconsVersion": "v1.1-dieter-rams-matte",
   "updatedAt": "2026-12-26",
-  "audioScenesCount": 389
+  "audioScenesCount": 389,
+  "modulesCount": 21,
+  "megaGoalsCount": 8,
+  "junctionsCount": 34
 }

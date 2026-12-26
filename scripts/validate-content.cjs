@@ -45,8 +45,8 @@ for (const course of courses) {
     if (typeof q.exp !== 'string' || !q.exp.includes(q.opts[q.ans])) errors.push(`Course ${course.id} quiz ${i+1} exp mismatch`);
   }
 }
-if (courses.length !== 114) errors.push(`Expected 114 courses, found ${courses.length}`);
-if (sceneCount !== 685) errors.push(`Expected 685 scenes, found ${sceneCount}`);
-if (quizCount !== 570) errors.push(`Expected 570 quizzes, found ${quizCount}`);
+if (courses.length !== 157) errors.push(`Expected 157 courses, found ${courses.length}`);
+if (sceneCount !== 943) errors.push(`Expected 943 scenes, found ${sceneCount}`);
+if (quizCount !== 785) errors.push(`Expected 785 quizzes, found ${quizCount}`);
 if (errors.length) { console.error(`Content validation failed (${errors.length}):`); errors.forEach(e => console.error(` - ${e}`)); process.exitCode = 1; }
 else console.log(`Content validation passed: ${courses.length} courses, ${sceneCount} scenes, ${factCount} facts, ${quizCount} aligned quiz Qs.`);

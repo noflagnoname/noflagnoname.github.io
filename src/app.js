@@ -1,14 +1,19 @@
 // === Иконки разделов (assets/icons) ===
 (function useDirIcons() {
-  const keys = { 'Обзор': 'bridge', 'Математика и логика': 'math', 'Физика': 'physics', 'Химия': 'chem', 'Биология и генетика': 'bio', 'Философия и общество': 'phil', 'Искусство': 'art', 'ИИ и код': 'code', 'Цели на стыке': 'bridge', 'Междисциплинарные темы': 'bridge' };
+  const keys = { 'Обзор': 'bridge', 'Математика и логика': 'math', 'Физика': 'physics', 'Химия': 'chem', 'Биология и генетика': 'bio', 'Философия и общество': 'phil', 'Искусство': 'art', 'ИИ и код': 'code', 'Стык наук': 'bridge', 'Мега-цели': 't25' };
   Object.keys(keys).forEach(dir => {
     if (DIR_META[dir]) DIR_META[dir].icon = '<img src="./assets/icons/' + keys[dir] + '.webp" alt="" class="dir-icon-img" draggable="false" />';
   });
 })();
 // Основная логика приложения «Гит» (вынесено из монолита)
-/* === BUILD DAG NODES & RADIAL CONSTELLATION COORDINATES === */
+/* === BUILD DAG NODES, SEMANTIC MODULES & RADIAL CONSTELLATION COORDINATES === */
+ const RADIAL_CX = 1030;
+ const RADIAL_CY = 1030;
+ const RADIAL_VIEW_PAD = 0;
+ const RADIAL_VIEW_SIZE = 2060;
+
  const SKILL_NODES = [
- { id: 'intro', type: 'intro', x: 600, y: 600, label: 'Обзор: Гит', short: 'Гит', dir: 'Обзор', tier: 0, requires: [], desc: 'Стартовый хаб: отсюда расходятся 7 фундаментальных веток.' }
+ { id: 'intro', type: 'intro', x: RADIAL_CX, y: RADIAL_CY, rx: RADIAL_CX, ry: RADIAL_CY, gx: RADIAL_CX, gy: RADIAL_CY, label: 'Обзор: Гит', short: 'Гит', dir: 'Обзор', tier: 0, requires: [], desc: 'Стартовый хаб: отсюда расходятся 7 фундаментальных веток и 21 смысловой модуль.' }
  ];
 
  const SECTOR_ANGLES = {
@@ -16,14 +21,14 @@
  'Физика': -38.5714,
  'Химия': 12.8571,
  'Биология и генетика': 64.2857,
- 'Философия и общество':115.7143,
+ 'Философия и общество': 115.7143,
  'Искусство': 167.1429,
  'ИИ и код': 218.5714
  };
 
  const BRIDGE_ANGLES = {
- 'bridge_ml': -112.5,
- 'bridge_data': -101.5,
+ 'bridge_ml': -115.7143,
+ 'bridge_data': -115.7143,
  'bridge_mp': -64.2857,
  'bridge_energy': -12.8571,
  'bridge_biotech': 38.5714,
@@ -31,27 +36,102 @@
  'bridge_story': 141.4286,
  'bridge_vibecode': 192.8571
  };
- const RADIAL_VIEW_PAD = 80;
- const RADIAL_VIEW_SIZE = 1360;
+ const BRIDGE_RADII_CLASSIC = { 'bridge_ml': 574, 'bridge_data': 504 };
+ const BRIDGE_RADII_GROUPED = { 'bridge_ml': 756, 'bridge_data': 686 };
+ const TIER_RADII = { 1: 148, 2: 248, 3: 356, 4: 462, 5: 554 };
 
- const TIER_RADII = { 1: 148, 2: 244, 3: 344, 4: 438, 5: 530 };
+ const TREE_MODULES = [
+ { id: 'mod_m_base', dir: 'Математика и логика', slot: 0, title: 'База и алгебра', nodes: ['m1', 'm13', 'm2', 'm14', 'm3', 'm4'] },
+ { id: 'mod_m_calc', dir: 'Математика и логика', slot: 1, title: 'Матанализ и ОДУ', nodes: ['m5', 'm6', 'm7', 'm11', 'm12', 'm15'] },
+ { id: 'mod_m_prob', dir: 'Математика и логика', slot: 2, title: 'Вероятности и опт.', nodes: ['m9', 'm10', 'm17', 'm8', 'm16'] },
 
- // Place 70 core courses cleanly inside their 7 sectors by tier
+ { id: 'mod_p_mech', dir: 'Физика', slot: 0, title: 'Механика и космос', nodes: ['p1', 'p3', 'p13', 'p14', 'p16'] },
+ { id: 'mod_p_elec', dir: 'Физика', slot: 1, title: 'Ток и энергетика', nodes: ['p4', 'p15', 'p5', 'p6', 'p7', 'p8'] },
+ { id: 'mod_p_quan', dir: 'Физика', slot: 2, title: 'Волны и кванты', nodes: ['p2', 'p11', 'p9', 'p10', 'p12', 'p17'] },
+
+ { id: 'mod_c_base', dir: 'Химия', slot: 0, title: 'Атом и связи', nodes: ['c1', 'c2', 'c13', 'c3', 'c15'] },
+ { id: 'mod_c_phys', dir: 'Химия', slot: 1, title: 'Физхимия и энергия', nodes: ['c4', 'c5', 'c6', 'c14', 'c7', 'c16'] },
+ { id: 'mod_c_org', dir: 'Химия', slot: 2, title: 'Органика и материалы', nodes: ['c8', 'c9', 'c10', 'c11', 'c12', 'c17'] },
+
+ { id: 'mod_b_cell', dir: 'Биология и генетика', slot: 0, title: 'Клетка и энергия', nodes: ['b1', 'b2', 'b12', 'b13', 'b16'] },
+ { id: 'mod_b_gene', dir: 'Биология и генетика', slot: 1, title: 'Генетика и эволюция', nodes: ['b3', 'b4', 'b5', 'b9', 'b10', 'b11'] },
+ { id: 'mod_b_body', dir: 'Биология и генетика', slot: 2, title: 'Организм и мозг', nodes: ['b7', 'b8', 'b14', 'b6', 'b15'] },
+
+ { id: 'mod_ph_mind', dir: 'Философия и общество', slot: 0, title: 'Логика и познание', nodes: ['ph1', 'ph2', 'ph12', 'ph5', 'ph8'] },
+ { id: 'mod_ph_eth', dir: 'Философия и общество', slot: 1, title: 'Этика и смыслы', nodes: ['ph3', 'ph4', 'ph9', 'ph16', 'ph11'] },
+ { id: 'mod_ph_soc', dir: 'Философия и общество', slot: 2, title: 'Общество и экономика', nodes: ['ph6', 'ph7', 'ph13', 'ph10', 'ph14', 'ph15'] },
+
+ { id: 'mod_a_form', dir: 'Искусство', slot: 0, title: 'Форма, свет и цвет', nodes: ['a1', 'a11', 'a2', 'a12', 'a9'] },
+ { id: 'mod_a_des', dir: 'Искусство', slot: 1, title: 'Дизайн и среда', nodes: ['a3', 'a4', 'a8', 'a10', 'a14'] },
+ { id: 'mod_a_media', dir: 'Искусство', slot: 2, title: 'Медиа и нарратив', nodes: ['a5', 'a6', 'a13', 'a7', 'a15'] },
+
+ { id: 'mod_it_sys', dir: 'ИИ и код', slot: 0, title: 'Железо и алгоритмы', nodes: ['it1', 'it13', 'it2', 'it3', 'it4'] },
+ { id: 'mod_it_web', dir: 'ИИ и код', slot: 1, title: 'Веб, данные и DevOps', nodes: ['it6', 'it5', 'it11', 'it7', 'it14', 'it15', 'it16'] },
+ { id: 'mod_it_ai', dir: 'ИИ и код', slot: 2, title: 'ML и нейросети', nodes: ['it17', 'it8', 'it9', 'it10', 'it12'] }
+ ];
+
+ const MODULE_LOCAL_OFFSETS = {
+ 5: [[-44, -22], [44, -22], [-58, 34], [0, 36], [58, 34]],
+ 6: [[-56, -22], [0, -26], [56, -22], [-56, 34], [0, 38], [56, 34]],
+ 7: [[-36, -40], [36, -40], [-64, 8], [0, 8], [64, 8], [-36, 56], [36, 56]]
+ };
+
+ const MODULE_MAP = {};
+ const NODE_MODULE_MAP = {};
+ const NODE_GROUPED_POS = {};
+ const TREE_MODULE_PODS = [];
+
+ TREE_MODULES.forEach(mod => {
+ MODULE_MAP[mod.id] = mod;
+ const base = SECTOR_ANGLES[mod.dir] || 0;
+ const ang = mod.slot === 0 ? base : (mod.slot === 1 ? base - 12.8 : base + 12.8);
+ const dist = mod.slot === 0 ? 305 : 580;
+ const rad = ang * Math.PI / 180;
+ const px = RADIAL_CX + Math.cos(rad) * dist;
+ const py = RADIAL_CY + Math.sin(rad) * dist;
+ const offs = MODULE_LOCAL_OFFSETS[mod.nodes.length] || MODULE_LOCAL_OFFSETS[6];
+ const xs = [];
+ const ys = [];
+ mod.nodes.forEach((nid, i) => {
+ const pt = offs[i] || [0, 0];
+ const nx = px + pt[0];
+ const ny = py + pt[1];
+ NODE_MODULE_MAP[nid] = mod;
+ NODE_GROUPED_POS[nid] = { x: nx, y: ny };
+ xs.push(nx);
+ ys.push(ny);
+ });
+ const minX = Math.min.apply(null, xs) - 32;
+ const maxX = Math.max.apply(null, xs) + 32;
+ const minY = Math.min.apply(null, ys) - 46;
+ const maxY = Math.max.apply(null, ys) + 42;
+ TREE_MODULE_PODS.push({
+ id: mod.id, dir: mod.dir, title: mod.title, nodes: mod.nodes, slot: mod.slot,
+ cx: px, cy: py, x: minX, y: minY, w: maxX - minX, h: maxY - minY
+ });
+ });
+
+ // Place 115 core courses cleanly inside their 7 sectors (both classic rings & grouped islands)
  CORE_DIRS.forEach(dir => {
  const baseAngle = SECTOR_ANGLES[dir];
  const dirCourses = COURSES.filter(c => c.dir === dir);
  [1, 2, 3, 4, 5].forEach(tier => {
  const group = dirCourses.filter(c => c.tier === tier);
  const n = group.length;
- const spread = n === 1 ? 0 : (n === 2 ? 22 : 34);
+ const spread = tier === 5
+ ? (n === 1 ? 0 : (n === 2 ? 18 : 24))
+ : (n === 1 ? 0 : (n === 2 ? 24 : (n === 3 ? 34 : (n === 4 ? 38 : (n === 5 ? 40 : 42)))));
  group.forEach((c, idx) => {
  const offset = n === 1 ? 0 : (-spread / 2 + (spread / (n - 1)) * idx);
  const rad = (baseAngle + offset) * Math.PI / 180;
- const r = TIER_RADII[tier];
+ const r = TIER_RADII[tier] + (n >= 4 ? (idx % 2 === 0 ? -18 : 18) : 0);
+ const rx = RADIAL_CX + Math.cos(rad) * r;
+ const ry = RADIAL_CY + Math.sin(rad) * r;
+ const gp = NODE_GROUPED_POS[c.nodeId] || { x: rx, y: ry };
  SKILL_NODES.push({
  id: c.nodeId, type: 'course', courseId: c.id,
- x: 600 + Math.cos(rad) * r,
- y: 600 + Math.sin(rad) * r,
+ modId: (NODE_MODULE_MAP[c.nodeId] && NODE_MODULE_MAP[c.nodeId].id) || '',
+ x: gp.x, y: gp.y, rx: rx, ry: ry, gx: gp.x, gy: gp.y,
  label: c.title, short: c.short, dir: c.dir, tier: c.tier,
  requires: c.requires || []
  });
@@ -59,31 +139,69 @@
  });
  });
 
- // Place 7 bridge capstones cleanly on outer ring between neighboring sectors
- COURSES.filter(c => c.dir === 'Цели на стыке').forEach(c => {
- const ang = BRIDGE_ANGLES[c.nodeId] || 0;
+ // Place 34 unified 'Стык наук' nodes (8 primary sector anchors + 26 expandable outer ring topics)
+ const allJunctions = COURSES.filter(c => c.dir === 'Стык наук');
+ allJunctions.filter(c => BRIDGE_ANGLES[c.nodeId] != null).forEach(c => {
+ const ang = BRIDGE_ANGLES[c.nodeId];
  const rad = ang * Math.PI / 180;
- const r = 516;
+ const rClassic = BRIDGE_RADII_CLASSIC[c.nodeId] || 560;
+ const rGrouped = BRIDGE_RADII_GROUPED[c.nodeId] || 730;
+ const rx = RADIAL_CX + Math.cos(rad) * rClassic;
+ const ry = RADIAL_CY + Math.sin(rad) * rClassic;
+ const gx = RADIAL_CX + Math.cos(rad) * rGrouped;
+ const gy = RADIAL_CY + Math.sin(rad) * rGrouped;
  SKILL_NODES.push({
- id: c.nodeId, type: 'bridge', courseId: c.id,
- x: 600 + Math.cos(rad) * r,
- y: 600 + Math.sin(rad) * r,
- label: c.title, short: c.short, dir: c.dir, tier: 5,
+ id: c.nodeId, type: 'bridge', outerRing: false, courseId: c.id,
+ x: gx, y: gy, rx: rx, ry: ry, gx: gx, gy: gy,
+ label: c.title, short: c.short, dir: c.dir, tier: c.tier || 5,
  requires: c.requires || []
  });
  });
 
- // Place 20 multidisciplinary combo topics on outer constellation ring (r = 572)
- const comboCourses = COURSES.filter(c => c.dir === 'Междисциплинарные темы');
- comboCourses.forEach((c, idx) => {
- const ang = -180 + (360 / Math.max(1, comboCourses.length)) * idx;
- const rad = ang * Math.PI / 180;
- const r = 572;
+ const outerJunctions = allJunctions.filter(c => BRIDGE_ANGLES[c.nodeId] == null);
+ outerJunctions.forEach((c, idx) => {
+ const ang = (-90 + (idx + 0.5) * 360 / Math.max(1, outerJunctions.length)) * Math.PI / 180;
+ const rClassic = (idx % 2 === 0) ? 636 : 670;
+ const rGrouped = (idx % 2 === 0) ? 842 : 888;
+ const rx = RADIAL_CX + Math.cos(ang) * rClassic;
+ const ry = RADIAL_CY + Math.sin(ang) * rClassic;
+ const gx = RADIAL_CX + Math.cos(ang) * rGrouped;
+ const gy = RADIAL_CY + Math.sin(ang) * rGrouped;
  SKILL_NODES.push({
- id: c.nodeId, type: 'combo', courseId: c.id,
- x: 600 + Math.cos(rad) * r,
- y: 600 + Math.sin(rad) * r,
- label: c.title, short: c.short, dir: c.dir, tier: 6,
+ id: c.nodeId, type: 'bridge', outerRing: true, courseId: c.id,
+ x: gx, y: gy, rx: rx, ry: ry, gx: gx, gy: gy,
+ label: c.title, short: c.short, dir: c.dir, tier: c.tier || 6,
+ requires: c.requires || []
+ });
+ });
+
+ // Place 8 composite Mega-Goals on the outer crown ring
+ const MEGA_ANGLES = {
+ 'mega_01': 28,
+ 'mega_02': -148,
+ 'mega_03': -48,
+ 'mega_04': 82,
+ 'mega_05': -10,
+ 'mega_06': 118,
+ 'mega_07': 168,
+ 'mega_08': -102
+ };
+ const megaCourses = COURSES.filter(c => c.dir === 'Мега-цели');
+ megaCourses.forEach((c, idx) => {
+ const ang = (MEGA_ANGLES[c.nodeId] != null ? MEGA_ANGLES[c.nodeId] : (-90 + idx * 45)) * Math.PI / 180;
+ const rClassic = 742;
+ const rGrouped = 952;
+ const rGroupedCompact = 824;
+ const rx = RADIAL_CX + Math.cos(ang) * rClassic;
+ const ry = RADIAL_CY + Math.sin(ang) * rClassic;
+ const gx = RADIAL_CX + Math.cos(ang) * rGrouped;
+ const gy = RADIAL_CY + Math.sin(ang) * rGrouped;
+ const gcx = RADIAL_CX + Math.cos(ang) * rGroupedCompact;
+ const gcy = RADIAL_CY + Math.sin(ang) * rGroupedCompact;
+ SKILL_NODES.push({
+ id: c.nodeId, type: 'mega', courseId: c.id,
+ x: gcx, y: gcy, rx: rx, ry: ry, gx: gx, gy: gy, gcx: gcx, gcy: gcy,
+ label: c.title, short: c.short, dir: c.dir, tier: 7,
  requires: c.requires || []
  });
  });
@@ -91,7 +209,10 @@
  const NODE_MAP = {};
  SKILL_NODES.forEach((n, idx) => { n._idx = idx; NODE_MAP[n.id] = n; });
 
- const QUICK_GOALS = ['bridge_ml', 'bridge_data', 'bridge_vibecode', 'bridge_story', 'bridge_energy', 'bridge_biotech', 'bridge_mp', 'bridge_neuro'];
+ const QUICK_GOALS = [
+ 'bridge_ml', 'bridge_data', 'bridge_vibecode', 'bridge_story', 'bridge_energy', 'bridge_biotech', 'bridge_mp', 'bridge_neuro',
+ 'mega_01', 'mega_02', 'mega_03', 'mega_04', 'mega_05', 'mega_06', 'mega_07', 'mega_08'
+ ];
  const FRESH_IDS = [801, 33, 806, 108, 709, 14];
  const DEFAULT_SCENE_DUR = 9;
  const RING_CIRCUMFERENCE = 87.96;
@@ -177,6 +298,10 @@
  tab: 'home',
  treeMode: 'graph',
  activeSector: '',
+ treeGrouped: readStorage('v249_tree_grouped', '1') !== '0',
+ treeCleanEdges: readStorage('v249_tree_clean_edges', '1') !== '0',
+ treeShowAllJunctions: readStorage('v251_tree_show_all_junctions', readStorage('v249_tree_show_combos', '0')) === '1',
+ treeShowMegas: readStorage('v250_tree_show_megas', '0') === '1',
  dir: 'Все',
  subjectModeDir: '',
  query: '',
@@ -366,8 +491,9 @@
  const gn = getNode(gid);
  if (!gn) return '';
  const act = goalId === gid;
- return '<button class="goal-quick-chip ' + (act ? 'active' : '') + '" type="button" onclick="selectQuickGoalIdx(' + i + ')">' +
- (act ? '★ ' : '☆ ') + esc(gn.short) + '</button>';
+ const isMega = gn.type === 'mega';
+ return '<button class="goal-quick-chip ' + (isMega ? 'mega-chip ' : '') + (act ? 'active' : '') + '" type="button" onclick="selectQuickGoalIdx(' + i + ')">' +
+ (isMega ? '✦ ' : (act ? '★ ' : '☆ ')) + esc(gn.short) + '</button>';
  }).join('');
 
  const hdBtn = document.getElementById('hide-done-btn');
@@ -427,7 +553,7 @@
  const nd = getNode(nid);
  if (!nd) return '';
  const stepNum = fullIds.indexOf(nid) + 1;
- const m = DIR_META[nd.dir] || DIR_META['Цели на стыке'];
+ const m = DIR_META[nd.dir] || DIR_META['Стык наук'];
  const done = isNodeDone(nd);
  const isCurrent = !done && !firstActiveFound;
  if (isCurrent) firstActiveFound = true;
@@ -444,7 +570,7 @@
  '</div>' +
  '</div>' +
  '<div class="node-info">' +
- '<div class="node-num">' + (nd.type === 'bridge' ? '★ ФИНАЛ ЦЕЛИ' : ('ШАГ ' + String(stepNum).padStart(2, '0') + ' • ' + esc(m.short))) + '</div>' +
+ '<div class="node-num">' + (nd.id === state.goalId ? ((nd.type === 'mega' ? '✦ ' : (nd.type === 'bridge' ? '★ ' : '')) + 'ФИНАЛ ЦЕЛИ') : ('ШАГ ' + String(stepNum).padStart(2, '0') + ' • ' + esc(m.short))) + '</div>' +
  '<div class="node-title">' + esc(nd.label) + '</div>' +
  '<div class="node-meta"><span>' + meta + '</span></div>' +
  '</div>' +
@@ -460,10 +586,82 @@
  }
 
  /* === INTERACTIVE RADIAL CONSTELLATION (Pan + Wheel + 2-Finger Pinch Zoom) === */
- const radialView = { tx: 0, ty: 0, scale: 0.36, minScale: 0.28, maxScale: 1.85 };
+ const radialView = { tx: 0, ty: 0, scale: 0.28, minScale: 0.16, maxScale: 1.85 };
  const activePtrs = new Map();
  let rDrag = false, rMoved = false, rSX = 0, rSY = 0, rOTX = 0, rOTY = 0;
  let pinchStartDist = 0, pinchStartScale = 1, pinchMidX = 0, pinchMidY = 0, pinchOTX = 0, pinchOTY = 0;
+
+ function isMegaVisible() {
+ const gn = getNode(state.goalId);
+ return !!state.treeShowMegas || Boolean(gn && gn.type === 'mega');
+ }
+ function isOuterJunctionsVisible() {
+ const gn = getNode(state.goalId);
+ return !!state.treeShowAllJunctions || Boolean(gn && gn.outerRing);
+ }
+ function isNodeShownOnTree(n, pathSet) {
+ if (!n) return false;
+ if (n.type === 'mega') return isMegaVisible() || (pathSet && pathSet.has(n.id));
+ if (n.outerRing) return isOuterJunctionsVisible() || (pathSet && pathSet.has(n.id));
+ return true;
+ }
+ function syncTreeCoords() {
+ const grouped = !!state.treeGrouped;
+ const outerOn = isOuterJunctionsVisible() || Boolean(state.goalId && collectPathIds(state.goalId).some(id => { const nd = getNode(id); return nd && nd.outerRing; }));
+ SKILL_NODES.forEach(n => {
+ if (n.type === 'mega' && grouped) {
+ n.x = outerOn ? n.gx : n.gcx;
+ n.y = outerOn ? n.gy : n.gcy;
+ } else {
+ n.x = grouped ? n.gx : n.rx;
+ n.y = grouped ? n.gy : n.ry;
+ }
+ });
+ }
+ function renderTreeViewBar() {
+ const host = document.getElementById('tree-view-bar');
+ if (!host) return;
+ const showAllJ = isOuterJunctionsVisible();
+ const showM = isMegaVisible();
+ const totalJ = SKILL_NODES.filter(n => n.type === 'bridge').length;
+ const totalM = SKILL_NODES.filter(n => n.type === 'mega').length;
+ host.innerHTML =
+ '<button class="tree-toggle-chip ' + (state.treeGrouped ? 'active' : '') + '" type="button" onclick="toggleTreeGrouped()">' +
+ (state.treeGrouped ? '✓ ' : '') + 'Модули (21)</button>' +
+ '<button class="tree-toggle-chip ' + (state.treeCleanEdges ? 'active' : '') + '" type="button" onclick="toggleTreeCleanEdges()">' +
+ (state.treeCleanEdges ? '✓ ' : '') + 'Чистые связи</button>' +
+ '<button class="tree-toggle-chip junction-toggle ' + (showAllJ ? 'active' : '') + '" type="button" onclick="toggleTreeShowAllJunctions()">' +
+ (showAllJ ? '✓ ' : '★ ') + 'Все стыки (' + totalJ + ')</button>' +
+ '<button class="tree-toggle-chip mega-toggle ' + (showM ? 'active' : '') + '" type="button" onclick="toggleTreeShowMegas()">' +
+ (showM ? '✓ ' : '✦ ') + 'Мега-цели (' + totalM + ')</button>';
+ }
+ function toggleTreeShowMegas() {
+ state.treeShowMegas = !state.treeShowMegas;
+ writeStorage('v250_tree_show_megas', state.treeShowMegas ? '1' : '0');
+ renderRadialTree();
+ requestAnimationFrame(fitRadialView);
+ showToast(state.treeShowMegas ? 'Корона мега-целей (8) открыта' : 'Мега-цели скрыты на карте');
+ }
+ function toggleTreeGrouped() {
+ state.treeGrouped = !state.treeGrouped;
+ writeStorage('v249_tree_grouped', state.treeGrouped ? '1' : '0');
+ renderRadialTree();
+ requestAnimationFrame(fitRadialView);
+ showToast(state.treeGrouped ? 'Режим: смысловые островки' : 'Режим: классические кольца');
+ }
+ function toggleTreeCleanEdges() {
+ state.treeCleanEdges = !state.treeCleanEdges;
+ writeStorage('v249_tree_clean_edges', state.treeCleanEdges ? '1' : '0');
+ renderRadialTree();
+ showToast(state.treeCleanEdges ? 'Фоновые связи скрыты' : 'Показаны все связи DAG');
+ }
+ function toggleTreeShowAllJunctions() {
+ state.treeShowAllJunctions = !state.treeShowAllJunctions;
+ writeStorage('v251_tree_show_all_junctions', state.treeShowAllJunctions ? '1' : '0');
+ renderRadialTree();
+ requestAnimationFrame(fitRadialView);
+ showToast(state.treeShowAllJunctions ? 'Показаны все 34 темы на стыке' : 'Показаны 8 ключевых тем на стыке');
+ }
 
  let radialRafId = 0;
  function applyRadialTransform() {
@@ -472,20 +670,28 @@
  radialRafId = 0;
  const stage = document.getElementById('radial-stage');
  if (!stage) return;
- stage.classList.toggle('far', radialView.scale < 0.6); stage.style.transform = 'translate3d(' + radialView.tx.toFixed(1) + 'px, ' + radialView.ty.toFixed(1) + 'px, 0) scale(' + radialView.scale.toFixed(3) + ')';
+ stage.classList.toggle('far', radialView.scale < 0.48);
+ stage.classList.toggle('grouped-mode', !!state.treeGrouped);
+ stage.style.transform = 'translate3d(' + radialView.tx.toFixed(1) + 'px, ' + radialView.ty.toFixed(1) + 'px, 0) scale(' + radialView.scale.toFixed(3) + ')';
  });
  }
  function fitRadialView() {
  state.activeSector = '';
  renderSectorStrip();
+ if (state.treeCleanEdges) renderRadialTree();
  const vpEl = document.getElementById('radial-viewport');
  if (!vpEl) return;
  const r = vpEl.getBoundingClientRect();
  if (!r.width || !r.height) return;
- const s = Math.min(r.width / RADIAL_VIEW_SIZE, r.height / RADIAL_VIEW_SIZE) * 0.96;
+ const showAllJ = isOuterJunctionsVisible();
+ const showM = isMegaVisible();
+ const span = state.treeGrouped
+ ? ((showAllJ && showM) ? 2020 : (showAllJ ? 1860 : (showM ? 1740 : 1560)))
+ : (showM ? 1580 : (showAllJ ? 1420 : 1220));
+ const s = Math.min(r.width / span, r.height / span) * 0.96;
  radialView.scale = Math.max(radialView.minScale, Math.min(0.85, s));
- radialView.tx = (r.width - RADIAL_VIEW_SIZE * radialView.scale) / 2;
- radialView.ty = (r.height - RADIAL_VIEW_SIZE * radialView.scale) / 2;
+ radialView.tx = r.width / 2 - (RADIAL_CX + RADIAL_VIEW_PAD) * radialView.scale;
+ radialView.ty = r.height / 2 - (RADIAL_CY + RADIAL_VIEW_PAD) * radialView.scale;
  applyRadialTransform();
  }
  function focusSectorIdx(i) {
@@ -493,16 +699,48 @@
  if (!dir) { fitRadialView(); return; }
  state.activeSector = dir;
  renderSectorStrip();
+ if (state.treeCleanEdges) renderRadialTree();
  const vpEl = document.getElementById('radial-viewport');
  if (!vpEl) return;
  const r = vpEl.getBoundingClientRect();
  const rad = SECTOR_ANGLES[dir] * Math.PI / 180;
- const targetX = 600 + Math.cos(rad) * 300;
- const targetY = 600 + Math.sin(rad) * 300;
- radialView.scale = Math.max(0.75, Math.min(1.05, Math.min(r.width, r.height) / 470));
+ const dist = state.treeGrouped ? 455 : 340;
+ const frame = state.treeGrouped ? 600 : 470;
+ const targetX = RADIAL_CX + Math.cos(rad) * dist;
+ const targetY = RADIAL_CY + Math.sin(rad) * dist;
+ radialView.scale = Math.max(0.56, Math.min(1.05, Math.min(r.width, r.height) / frame));
  radialView.tx = r.width / 2 - (targetX + RADIAL_VIEW_PAD) * radialView.scale;
  radialView.ty = r.height / 2 - (targetY + RADIAL_VIEW_PAD) * radialView.scale;
  applyRadialTransform();
+ }
+ function openModuleFromTree(modId) {
+ if (rMoved) return;
+ openModuleSheet(modId);
+ }
+ function openModuleSheet(modId) {
+ const mod = MODULE_MAP[modId];
+ if (!mod) return;
+ currentSheetDir = mod.dir;
+ const m = DIR_META[mod.dir] || DIR_META['Обзор'];
+ const list = mod.nodes.map(nid => {
+ const nd = getNode(nid);
+ return nd ? COURSES.find(c => c.id === nd.courseId) : null;
+ }).filter(Boolean);
+ const doneCnt = list.filter(c => state.completed.includes(c.id)).length;
+ const leftCnt = Math.max(0, list.length - doneCnt);
+ const pct = Math.round((doneCnt / Math.max(1, list.length)) * 100);
+ document.getElementById('sheet-title').textContent = mod.title;
+ document.getElementById('sheet-body').innerHTML =
+ '<div class="module-sheet-meta">' +
+ '<span class="tiny-badge" style="background:' + m.nodeBg + '22;color:' + m.nodeBg + ';">' + esc(m.short) + '</span>' +
+ '<span class="module-sheet-cnt">' + doneCnt + ' из ' + list.length + ' тем (' + pct + '%)</span>' +
+ '</div>' +
+ '<div class="module-sheet-bar"><div class="module-sheet-bar-fill" style="width:' + pct + '%;background:' + (leftCnt === 0 ? 'var(--ok)' : m.nodeBg) + ';"></div></div>' +
+ (leftCnt > 0
+ ? '<button class="btn-primary" style="width:100%;margin-bottom:12px;" type="button" onclick="closeDirSheet(); startModuleChain(\'' + mod.id + '\')">Пройти модуль подряд (осталось ' + leftCnt + ')</button>'
+ : '<div class="module-sheet-done">✓ Все темы модуля пройдены!</div>') +
+ '<div class="course-list">' + list.map(c => courseCardHtml(c)).join('') + '</div>';
+ document.getElementById('track-sheet').classList.remove('hidden');
  }
  function zoomRadial(delta) {
  const vpEl = document.getElementById('radial-viewport');
@@ -605,52 +843,119 @@
  if (dir) openDirSheet(dir);
  }
 
+ function buildSectorSlicePath(cx, cy, rInner, rOuter, a1Deg, a2Deg) {
+ const a1 = a1Deg * Math.PI / 180;
+ const a2 = a2Deg * Math.PI / 180;
+ const x1 = cx + Math.cos(a1) * rOuter, y1 = cy + Math.sin(a1) * rOuter;
+ const x2 = cx + Math.cos(a2) * rOuter, y2 = cy + Math.sin(a2) * rOuter;
+ const x3 = cx + Math.cos(a2) * rInner, y3 = cy + Math.sin(a2) * rInner;
+ const x4 = cx + Math.cos(a1) * rInner, y4 = cy + Math.sin(a1) * rInner;
+ return 'M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
+ ' A ' + rOuter + ' ' + rOuter + ' 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) +
+ ' L ' + x3.toFixed(1) + ' ' + y3.toFixed(1) +
+ ' A ' + rInner + ' ' + rInner + ' 0 0 0 ' + x4.toFixed(1) + ' ' + y4.toFixed(1) + ' Z';
+ }
+
  function renderRadialTree() {
  initRadialPan();
+ syncTreeCoords();
+ renderTreeViewBar();
  const svg = document.getElementById('radial-tree-svg');
  if (!svg) return;
- const cx = 600, cy = 600;
-      // междисциплинарные темы: ровное внешнее кольцо
-      SKILL_NODES.filter(n => n.type === 'combo').forEach((n, i, all) => {
-        const ang = (-90 + (i + 0.5) * 360 / all.length) * Math.PI / 180;
-        const ringR = (i % 2 === 0) ? 566 : 588;
-        n.x = cx + Math.cos(ang) * ringR; n.y = cy + Math.sin(ang) * ringR;
-      });
+ const cx = RADIAL_CX, cy = RADIAL_CY;
+ const grouped = !!state.treeGrouped;
+ const cleanEdges = !!state.treeCleanEdges;
+ const showAllJ = isOuterJunctionsVisible();
+ const showMegas = isMegaVisible();
 
  const pathSet = new Set(state.goalId ? collectPathIds(state.goalId) : []);
  const hasGoal = pathSet.size > 0;
+ const activeSector = state.activeSector || '';
 
- // Concentric rings + 7 sector divider spokes
- const rings = [148, 244, 344, 438, 530].map(r => '<circle class="radial-ring" cx="600" cy="600" r="' + r + '"/>').join('');
- const spokes = CORE_DIRS.map((dir, i) => {
- const mid = (SECTOR_ANGLES[dir] - 25.7143) * Math.PI / 180;
- const x2 = cx + Math.cos(mid) * 575, y2 = cy + Math.sin(mid) * 575;
- return '<line class="sector-wedge" x1="600" y1="600" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+ let bgHtml = '';
+ let podsHtml = '';
+
+ if (grouped) {
+ const slices = CORE_DIRS.map(dir => {
+ const m = DIR_META[dir];
+ const base = SECTOR_ANGLES[dir];
+ const half = 360 / 14;
+ const dPath = buildSectorSlicePath(cx, cy, 52, 688, base - half, base + half);
+ const isFocus = activeSector && activeSector === dir;
+ const isFaded = activeSector && activeSector !== dir;
+ return '<path class="sector-slice' + (isFocus ? ' focused' : '') + (isFaded ? ' faded' : '') + '" d="' + dPath + '" fill="' + m.nodeBg + '" stroke="' + m.nodeBg + '"/>';
  }).join('');
+ const outerInPath = hasGoal && Array.from(pathSet).some(id => { const nd = getNode(id); return nd && nd.outerRing; });
+ const megaRingR = (showAllJ || outerInPath) ? 952 : 824;
+ const guideRings = '<circle class="radial-ring" cx="' + cx + '" cy="' + cy + '" r="688"/>' +
+ ((showAllJ || outerInPath) ? '<circle class="radial-ring radial-ring-outer" cx="' + cx + '" cy="' + cy + '" r="865"/>' : '') +
+ (showMegas ? '<circle class="radial-ring radial-ring-mega" cx="' + cx + '" cy="' + cy + '" r="' + megaRingR + '"/>' : '');
+ const spokes = CORE_DIRS.map(dir => {
+ const mid = (SECTOR_ANGLES[dir] - 25.7143) * Math.PI / 180;
+ const rEnd = (showAllJ || outerInPath) ? 895 : 705;
+ const x2 = cx + Math.cos(mid) * rEnd, y2 = cy + Math.sin(mid) * rEnd;
+ return '<line class="sector-wedge" x1="' + cx + '" y1="' + cy + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+ }).join('');
+ bgHtml = slices + guideRings + spokes;
 
- // Sector headings on ring r = 492
+ podsHtml = TREE_MODULE_PODS.map(pod => {
+ const m = DIR_META[pod.dir] || DIR_META['Обзор'];
+ const doneCnt = pod.nodes.filter(nid => isNodeDone(getNode(nid))).length;
+ const allDone = doneCnt === pod.nodes.length;
+ const hasRoute = hasGoal && pod.nodes.some(nid => pathSet.has(nid));
+ const isSectorFocus = !activeSector || activeSector === pod.dir;
+ const strokeCol = allDone ? '#1E9A6C' : m.nodeBg;
+ const pillTxt = pod.title + ' • ' + doneCnt + '/' + pod.nodes.length;
+ const pillW = Math.max(122, Math.min(pod.w + 14, pillTxt.length * 6.9 + 22));
+ const pillX = pod.x + (pod.w - pillW) / 2;
+ const pillY = pod.y - 13;
+ return '<g class="module-pod' + (allDone ? ' done' : '') + (hasRoute ? ' on-route' : '') + (!isSectorFocus ? ' faded' : '') + '" onclick="openModuleFromTree(\'' + pod.id + '\')">' +
+ '<rect class="module-pod-box" x="' + pod.x.toFixed(1) + '" y="' + pod.y.toFixed(1) + '" width="' + pod.w.toFixed(1) + '" height="' + pod.h.toFixed(1) + '" rx="26" fill="' + m.nodeBg + '" stroke="' + strokeCol + '"/>' +
+ '<rect class="module-pod-pill" x="' + pillX.toFixed(1) + '" y="' + pillY.toFixed(1) + '" width="' + pillW.toFixed(1) + '" height="24" rx="12" fill="' + strokeCol + '"/>' +
+ '<text class="module-pod-title" x="' + (pod.x + pod.w / 2).toFixed(1) + '" y="' + (pillY + 15.5).toFixed(1) + '">' + esc(pillTxt) + '</text>' +
+ '</g>';
+ }).join('');
+ } else {
+ const rings = [148, 248, 356, 462, 554].map(r => '<circle class="radial-ring" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>').join('');
+ const spokes = CORE_DIRS.map(dir => {
+ const mid = (SECTOR_ANGLES[dir] - 25.7143) * Math.PI / 180;
+ const rEnd = showAllJ ? 690 : 590;
+ const x2 = cx + Math.cos(mid) * rEnd, y2 = cy + Math.sin(mid) * rEnd;
+ return '<line class="sector-wedge" x1="' + cx + '" y1="' + cy + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+ }).join('');
+ bgHtml = rings + spokes;
+ }
+
+ const labelRadius = grouped ? 718 : 512;
  const sectorHeads = CORE_DIRS.map((dir, i) => {
  const m = DIR_META[dir];
  const dc = COURSES.filter(c => c.dir === dir);
  const dn = dc.filter(c => state.completed.includes(c.id)).length;
  const rad = SECTOR_ANGLES[dir] * Math.PI / 180;
- const lx = cx + Math.cos(rad) * 488, ly = cy + Math.sin(rad) * 488;
+ const lx = cx + Math.cos(rad) * labelRadius, ly = cy + Math.sin(rad) * labelRadius;
  return '<text class="sector-label" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" fill="' + m.nodeBg + '" onclick="openSectorListIdx(' + i + ')">' +
  esc(m.short.toUpperCase()) + ' (' + dn + '/' + dc.length + ')</text>';
  }).join('');
 
- // All DAG edges (prereq -> node)
  const edges = [];
  SKILL_NODES.forEach(n => {
+ if (!isNodeShownOnTree(n, pathSet)) return;
  (n.requires || []).forEach(rid => {
  const src = getNode(rid);
  if (!src) return;
+ if (!isNodeShownOnTree(src, pathSet)) return;
  const isCross = src.dir !== n.dir && src.type !== 'intro';
  const isDone = isNodeDone(src) && isNodeDone(n);
  const isOn = hasGoal && pathSet.has(src.id) && pathSet.has(n.id);
+ const sameMod = grouped && n.modId && src.modId && n.modId === src.modId;
+ const inFocusedSector = activeSector && n.dir === activeSector && (src.dir === activeSector || src.type === 'intro');
+
+ if (cleanEdges && !isOn && !sameMod && !inFocusedSector) return;
+
  const isDim = hasGoal && !isOn;
  let cls = 'radial-edge';
  if (isCross) cls += ' cross';
+ if (sameMod && !isOn) cls += ' intra';
  if (isDone) cls += ' done';
  if (isOn) cls += ' on';
  if (isDim) cls += ' dim';
@@ -658,24 +963,26 @@
  });
  });
 
- // All 78 nodes
  const nodesHtml = SKILL_NODES.map(n => {
+ if (!isNodeShownOnTree(n, pathSet)) return '';
  const m = DIR_META[n.dir] || DIR_META['Обзор'];
  const done = isNodeDone(n);
  const on = hasGoal && pathSet.has(n.id);
  const isGoal = state.goalId === n.id;
- const dim = hasGoal && !on;
+ const sectorDim = activeSector && n.type !== 'intro' && n.dir !== activeSector && !on;
+ const dim = (hasGoal && !on && !activeSector) || sectorDim;
  let cls = 'radial-node';
- if (n.type === 'bridge') cls += ' bridge';
+ if (n.type === 'bridge') cls += ' bridge' + (n.outerRing ? ' outer-bridge' : '');
+ if (n.type === 'mega') cls += ' mega';
  if (done) cls += ' done';
  if (on) cls += ' on';
  if (isGoal) cls += ' is-goal';
  if (dim) cls += ' dim';
 
- const radius = n.type === 'intro' ? 34 : (n.type === 'bridge' ? 25 : (n.type === 'combo' ? 19 : 17));
+ const radius = n.type === 'intro' ? 36 : (n.type === 'mega' ? 27 : (n.type === 'bridge' ? (n.outerRing ? 19 : 24) : 16));
  const fill = done ? '#1E9A6C' : (isGoal ? '#EE8336' : m.nodeBg);
- const badgeText = n.type === 'intro' ? 'Гит' : (done ? '✓' : (n.type === 'bridge' ? '★' : (n.type === 'combo' ? '◈' : String(n.tier))));
- const lblOffset = radius + 14;
+ const badgeText = n.type === 'intro' ? 'Гит' : (done ? '✓' : (n.type === 'mega' ? '✦' : (n.type === 'bridge' ? '★' : String(n.tier))));
+ const lblOffset = radius + 13;
  const clickJs = n.type === 'intro' ? 'if(!rMoved) openIntro()' : ('openRadialNodeIdx(' + n._idx + ')');
 
  return '<g class="' + cls + '" onclick="' + clickJs + '">' +
@@ -685,7 +992,7 @@
  '</g>';
  }).join('');
 
- svg.innerHTML = rings + spokes + edges.join('') + sectorHeads + nodesHtml;
+ svg.innerHTML = bgHtml + podsHtml + edges.join('') + sectorHeads + nodesHtml;
  ensureOuterRing();
 
  const gn = getNode(state.goalId);
@@ -725,7 +1032,7 @@
  unlocks.map(un => {
  const uDone = isNodeDone(un);
  return '<div class="req-row ' + (uDone ? 'ok' : '') + '" onclick="openSkillNodeSheet(' + un._idx + ')">' +
- '<span>' + (un.type === 'bridge' ? '★ ' : '') + esc(un.label) + '</span><span>→</span></div>';
+ '<span>' + (un.type === 'mega' ? '✦ ' : (un.type === 'bridge' ? '★ ' : '')) + esc(un.label) + '</span><span>→</span></div>';
  }).join('') + '</div>';
  }
 
@@ -737,9 +1044,13 @@
  ? '<button class="btn-secondary" style="width:100%;" type="button" onclick="closeDirSheet(); clearGoal()">Снять цель</button>'
  : '<button class="btn-orange" type="button" onclick="setGoalByIdx(' + n._idx + ')">★ Сделать целью на Главной (' + pathLen + ' шаг.)</button>';
 
+ const modObj = n.modId ? MODULE_MAP[n.modId] : null;
+ const modBtn = modObj
+ ? '<button class="btn-secondary" style="width:100%;margin-top:8px;" type="button" onclick="openModuleSheet(\'' + modObj.id + '\')">Модуль «' + esc(modObj.title) + '» →</button>'
+ : '';
  document.getElementById('sheet-body').innerHTML =
  '<p style="margin:0 0 10px;font-size:0.84375rem;font-weight:700;color:var(--ink-2);line-height:1.42;">' + esc(desc) + '</p>' +
- primaryBtn + goalBtn + reqHtml + unlockHtml;
+ primaryBtn + goalBtn + modBtn + reqHtml + unlockHtml;
  document.getElementById('track-sheet').classList.remove('hidden');
  }
 
@@ -826,14 +1137,37 @@
  if (state.dir !== 'Все' && c.dir !== state.dir) return false;
  if (state.onlyBookmarks && !state.bookmarks.includes(c.id)) return false;
  if (state.query) {
- const hay = (c.title + ' ' + c.tag + ' ' + c.dir + ' ' + c.short).toLowerCase();
+ const modTitle = (NODE_MODULE_MAP[c.nodeId] && NODE_MODULE_MAP[c.nodeId].title) || '';
+ const hay = (c.title + ' ' + c.tag + ' ' + c.dir + ' ' + c.short + ' ' + modTitle).toLowerCase();
  if (!hay.includes(state.query)) return false;
  }
  return true;
  });
- host.innerHTML = list.length
- ? list.map(courseCardHtml).join('')
- : '<div class="panel-card empty-box">По этому фильтру ничего не нашлось. Попробуй сбросить поиск или закладки.</div>';
+ if (!list.length) {
+ host.innerHTML = '<div class="panel-card empty-box">По этому фильтру ничего не нашлось. Попробуй сбросить поиск или закладки.</div>';
+ return;
+ }
+ if (state.treeGrouped && CORE_DIRS.includes(state.dir) && !state.query && !state.onlyBookmarks) {
+ const mMeta = DIR_META[state.dir] || DIR_META['Обзор'];
+ const mods = TREE_MODULES.filter(mod => mod.dir === state.dir);
+ host.innerHTML = mods.map(mod => {
+ const modCourses = mod.nodes.map(nid => list.find(c => c.nodeId === nid)).filter(Boolean);
+ if (!modCourses.length) return '';
+ const doneCnt = modCourses.filter(c => state.completed.includes(c.id)).length;
+ const leftCnt = modCourses.length - doneCnt;
+ return '<div class="module-list-group">' +
+ '<div class="module-list-head">' +
+ '<div class="module-list-title-wrap"><span class="sector-dot" style="background:' + mMeta.nodeBg + '"></span>' +
+ '<span class="module-list-title">' + esc(mod.title) + '</span>' +
+ '<span class="tiny-badge' + (leftCnt === 0 ? ' done' : '') + '">' + doneCnt + '/' + modCourses.length + '</span></div>' +
+ (leftCnt > 0 ? '<button class="section-link" type="button" onclick="startModuleChain(\'' + mod.id + '\')">Подряд →</button>' : '<span class="module-list-done">✓ Готово</span>') +
+ '</div>' +
+ '<div class="course-list">' + modCourses.map(courseCardHtml).join('') + '</div>' +
+ '</div>';
+ }).join('');
+ return;
+ }
+ host.innerHTML = list.map(courseCardHtml).join('');
  }
 
  /* QUIZZES & PROFILE */
@@ -1659,7 +1993,8 @@ function ensureOuterRing() {}
  quizBest: state.quizBest || {},
  lessonPos: readStorageJSON('v238_lesson_pos', {}),
  caughtTerms: getCaughtTerms(),
-bossWins: readStorageJSON('v246_boss_wins', []),
+ bossWins: readStorageJSON('v246_boss_wins', []),
+ reviewDay: readStorage('v246_review_day', ''),
  streakDays: readStorage('v231_streak_days', '1'),
  lastVisit: readStorage('v231_last_visit', '')
  }
@@ -1731,12 +2066,21 @@ bossWins: readStorageJSON('v246_boss_wins', []),
  if (d.blitzDone !== undefined) nextState.blitzDone = clampNum(d.blitzDone, 0, 999999, 0);
  if (isPlainObject(d.quizBest)) {
  const cleanBest = {};
+ let legacyJunctionSum = 0;
+ let hasLegacyJunction = false;
  Object.keys(d.quizBest).forEach(k => {
  const v = d.quizBest[k];
- if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 500) {
- cleanBest[String(k).slice(0, 80)] = Math.floor(v);
+ if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 500) return;
+ if (k === 'dir:Цели на стыке' || k === 'dir:Междисциплинарные темы') {
+ legacyJunctionSum += Math.floor(v);
+ hasLegacyJunction = true;
+ return;
  }
+ cleanBest[String(k).slice(0, 80)] = Math.floor(v);
  });
+ if (hasLegacyJunction) {
+ cleanBest['dir:Стык наук'] = Math.min(500, Math.max(cleanBest['dir:Стык наук'] || 0, legacyJunctionSum));
+ }
  nextState.quizBest = cleanBest;
  }
  if (d.audioMode === 'tts' || d.audioMode === 'auto') nextState.audioMode = d.audioMode;
@@ -1766,7 +2110,8 @@ bossWins: readStorageJSON('v246_boss_wins', []),
  storageUpdates['v238_lesson_pos'] = JSON.stringify(cleanPositions);
  }
  if (Array.isArray(d.bossWins)) storageUpdates['v246_boss_wins'] = JSON.stringify(Array.from(new Set(d.bossWins.filter(x => typeof x === 'string' && CORE_DIRS.includes(x)))));
-if (d.streakDays !== undefined) {
+ if (typeof d.reviewDay === 'string' && (!d.reviewDay || /^\d{4}-\d{2}-\d{2}$/.test(d.reviewDay))) storageUpdates['v246_review_day'] = d.reviewDay;
+ if (d.streakDays !== undefined) {
  nextState.streakDays = Math.floor(clampNum(d.streakDays, 1, 9999, 1));
  storageUpdates['v231_streak_days'] = String(nextState.streakDays);
  }
@@ -1810,7 +2155,7 @@ if (d.streakDays !== undefined) {
  const allBtn = document.getElementById('home-all-courses-btn');
  if (allBtn) allBtn.textContent = 'Все ' + total + ' →';
  const treeSub = document.getElementById('tree-page-sub');
- if (treeSub) treeSub.textContent = total + ' тем: ' + COURSES.filter(c => CORE_DIRS.includes(c.dir)).length + ' по направлениям, ' + SKILL_NODES.filter(n => n.type === 'bridge').length + ' целей на стыке и ' + SKILL_NODES.filter(n => n.type === 'combo').length + ' междисциплинарных';
+ if (treeSub) treeSub.textContent = total + ' тем: ' + COURSES.filter(c => CORE_DIRS.includes(c.dir)).length + ' базовых, ' + COURSES.filter(c => c.dir === 'Стык наук').length + ' на стыке и ' + COURSES.filter(c => c.dir === 'Мега-цели').length + ' мега-целей';
  const qSub = document.getElementById('quiz-hero-sub');
  if (qSub) qSub.textContent = 'Со всех ' + total + ' курсов • +50 XP за прохождение';
  const stDone = document.getElementById('st-done');
@@ -1940,13 +2285,15 @@ if (d.streakDays !== undefined) {
  if (!svg) return;
  const ns = 'http://www.w3.org/2000/svg';
  svg.querySelectorAll('.radial-avail-halo').forEach(el => el.remove());
+ const curPathSet = new Set(state.goalId ? collectPathIds(state.goalId) : []);
  SKILL_NODES.forEach(n => {
+ if (!isNodeShownOnTree(n, curPathSet)) return;
  if (!isNodeAvailable(n)) return;
  const halo = document.createElementNS(ns, 'circle');
  halo.setAttribute('class', 'radial-avail-halo');
  halo.setAttribute('cx', n.x.toFixed(1));
  halo.setAttribute('cy', n.y.toFixed(1));
- const nr = n.type === 'intro' ? 34 : (n.type === 'bridge' ? 25 : (n.type === 'combo' ? 19 : 17));
+ const nr = n.type === 'intro' ? 36 : (n.type === 'mega' ? 27 : (n.type === 'bridge' ? (n.outerRing ? 19 : 24) : 16));
  halo.setAttribute('r', String(nr + 7));
  svg.appendChild(halo);
  });
@@ -2570,12 +2917,13 @@ function getBranchBossQuestions(dir) {
  qs.push(Object.assign({}, q, { _courseId: c.id, _dir: dir }));
  }
  });
- return qs.slice(0, 7);
+ return qs;
 }
 function startBranchBossQuiz(dir) {
  const qs = getBranchBossQuestions(dir);
  if (!qs.length) return showToast('Нет вопросов для босс-проверки');
- document.getElementById('vp-dir-pill').textContent = 'Босс • ' + ((DIR_META[dir] && DIR_META[dir].short) || dir);
+ const topicCount = (COURSES || []).filter(c => c.dir === dir).length;
+ document.getElementById('vp-dir-pill').textContent = 'Босс • ' + ((DIR_META[dir] && DIR_META[dir].short) || dir) + ' (' + topicCount + ' тем)';
  document.getElementById('vp-bm-btn').classList.add('hidden');
  document.getElementById('vp-segs').innerHTML = '';
  document.getElementById('player-overlay').classList.remove('hidden');

@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>Гит — Дерево навыков (ver.246 • V13 SciPop)</title>
+ <title>Гит — Дерево навыков (ver.251 • V18 3 слоя)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./assets/app/icon-180.png" />
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -108,9 +108,10 @@
 
  <div id="tree-graph-view">
  <div id="sector-strip" class="sector-strip"></div>
+ <div id="tree-view-bar" class="tree-view-bar"></div>
  <div id="radial-viewport" class="radial-wrap">
  <div id="radial-stage" class="radial-stage">
- <svg id="radial-tree-svg" class="radial-svg" viewBox="-80 -80 1360 1360" aria-label="Круглое дерево навыков"></svg>
+ <svg id="radial-tree-svg" class="radial-svg" viewBox="0 0 2060 2060" aria-label="Круглое дерево навыков"></svg>
  </div>
  <div class="tree-controls">
  <button class="tree-ctrl-btn" type="button" onclick="zoomRadial(0.24)" aria-label="Приблизить">+</button>
@@ -125,6 +126,7 @@
  <span class="leg-item"><span class="leg-dot" style="background:#4AD4C1;"></span>Доступно сейчас</span>
  <span class="leg-item"><span class="leg-dot" style="background:var(--orange);"></span>Твой маршрут</span>
  <span class="leg-item"><span class="leg-dot" style="background:#EE8336;"></span>★ Стык наук</span>
+ <span class="leg-item"><span class="leg-dot" style="background:#8B5CF6;"></span>✦ Мега-цель</span>
  </div>
  <div id="tree-goal-bar" class="panel-card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
  <div style="min-width:0;">
@@ -197,7 +199,7 @@
  <section id="tab-profile" class="tab-pane">
  <div class="page-head">
  <h1 class="page-title">Скины Гита</h1>
- <p id="skins-unlocked-count" class="page-sub">Разблокировано: 4 из 4</p>
+ <p id="skins-unlocked-count" class="page-sub">Разблокировано: 2 из 9</p>
  </div>
  <div class="wardrobe-preview">
  <div class="wp-left">
