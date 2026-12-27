@@ -25,7 +25,7 @@
 13. NCBI Bookshelf, *Molecular Biology of the Cell* — клеточное дыхание и ориентировочный суммарный выход АТФ (~30–32 АТФ): https://www.ncbi.nlm.nih.gov/books/NBK26894/
 14. National Human Genome Research Institute, «Pharmacogenomics» — генетические факторы ответа на лекарства и роль других факторов: https://www.genome.gov/about-genomics/educational-resources/fact-sheets/pharmacogenomics
 15. Reddy, O. C., & van der Werf, Y. D. (2020), *The Sleeping Brain: Harnessing the Power of the Glymphatic System through Lifestyle Choices*, *Brain Sciences* (PMC) — обзор о глимфатической системе, сне и ограничениях текущей доказательной базы: https://pmc.ncbi.nlm.nih.gov/articles/PMC7698404/
-16. Wood, W., & Rünger, D. (2016) / обзор кортико-стриарных контуров (PMC) — роль базальных ганглиев и многокомпонентность формирования привычек: https://pmc.ncbi.nlm.nih.gov/articles/PMC4826769/
+16. Smith, K. S., & Graybiel, A. M. (2016), *Habit formation*, *Dialogues in Clinical Neuroscience* — роль базальных ганглиев и многокомпонентность формирования привычек: https://pmc.ncbi.nlm.nih.gov/articles/PMC4826769/
 
 ## Экология, городская среда и ИИ
 
@@ -44,7 +44,7 @@
 
 20. IEC 60038 / ГОСТ 29322-2014 — стандартные номинальные напряжения 230/400 В в трёхфазных сетях.
 21. Ashby, N. (2003), *Relativity in the Global Positioning System*, *Living Reviews in Relativity* — вклад СТО (−7 мкс/сут) и ОТО (+45 мкс/сут) в суммарную поправку GPS (~+38 мкс/сут).
-22. Hagger, M. S. et al. (2016), *A Multilab Preregistered Replication of the Ego-Depletion Effect*, *Perspectives on Psychological Science* — критика модели «истощения глюкозы» самоконтроля.
+22. Hagger, M. S. et al. (2016), *A Multilab Preregistered Replication of the Ego-Depletion Effect*, *Perspectives on Psychological Science* — проверка эффекта «истощения самоконтроля» (ego depletion); гипотезу о расходе глюкозы это исследование не проверяло.
 23. Lally, P. et al. (2009/2010), *How are habits formed: Modelling habit formation in the real world*, *European Journal of Social Psychology* (онлайн-публикация 2009, выпуск 2010) — разброс формирования привычек (в среднем ~66 дней).
 24. Wood, W., & Rünger, D. (2016), *Psychology of Habit*, *Annual Review of Psychology* — перенос автоматизированных действий в базальные ганглии.
 25. Ostrom, E. (1990), *Governing the Commons* — принципы устойчивого самоуправления общими ресурсами.
@@ -83,7 +83,7 @@
 ## Источники для Мега-целей (ревизия v17, +8 составных тем)
 
 54. Jumper, J. et al. (2021), *Highly accurate protein structure prediction with AlphaFold*, *Nature* & Watson, J. L. et al. (2023), *De novo design of protein structure and function with RFdiffusion*, *Nature*.
-55. Wouters, O. J. et al. (2020), *Estimated Research and Development Investment Needed to Bring a New Medicine to Market*, *JAMA* — статистика прохождения клинических фаз.
+55. Wouters, O. J. et al. (2020), *Estimated Research and Development Investment Needed to Bring a New Medicine to Market*, *JAMA* — оценка затрат на разработку лекарства с учётом неудач в клинических фазах.
 56. SAE International, *Taxonomy and Definitions for Terms Related to Driving Automation Systems (SAE J3016)* — уровни автоматизации вождения L0–L5.
 57. Thrun, S., Burgard, W., & Fox, D. (2005), *Probabilistic Robotics* (MIT Press) — SLAM и сенсорный фьюжн.
 58. Abu-Shawareb, H. et al. (2024), *Achievement of Target Gain Larger than Unity in an Inertial Fusion Experiment*, *Physical Review Letters* — прорыв NIF (2022) и отличие $Q_{\text{target}}$ от $Q_{\text{eng}}$.

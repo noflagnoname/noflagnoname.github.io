@@ -1938,3 +1938,24 @@ body.dark-theme .tree-toggle-chip.junction-toggle.active {
 .quiz-grid-2 > .quiz-pack-card:last-child:nth-child(odd) .quiz-pack-title {
   margin-right: auto;
 }
+
+/* === Словарь: справочное оформление === */
+#glossary-list { gap: 0; }
+#glossary-list .gl-letter { font: 700 1.5rem/1 Georgia, 'PT Serif', 'Noto Serif', serif; color: var(--teal-ink); margin: 0; padding: 24px 2px 8px; border-bottom: 2px solid var(--ink); }
+#glossary-list .glossary-card { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 14px 2px; gap: 6px; }
+#glossary-list .glossary-top { align-items: baseline; flex-wrap: wrap; }
+#glossary-list .glossary-term { font: 700 1.125rem/1.3 Georgia, 'PT Serif', 'Noto Serif', serif; }
+#glossary-list .glossary-cat { background: none; padding: 0; font-weight: 600; color: var(--muted); }
+#glossary-list .glossary-desc { font-size: 0.9rem; font-weight: 500; line-height: 1.55; }
+#glossary-list .glossary-src { align-self: flex-start; padding: 6px 0; font-size: 0.75rem; font-weight: 700; color: var(--teal-ink); }
+#glossary-list .glossary-card.caught { box-shadow: inset 3px 0 0 #4AD4C1; padding-left: 12px; }
+#glossary-list .glossary-caught-tag { font: 600 0.6875rem system-ui, sans-serif; margin-left: 8px; }
+#tab-glossary .glossary-caught-pill { font-family: inherit; background: none; padding: 0; color: var(--muted); }
+#glossary-chips .gl-chip { border: 1px solid var(--border); box-shadow: none; font-weight: 700; }
+#glossary-chips .gl-chip.active { background: var(--ink); border-color: var(--ink); color: var(--bg-card); }
+
+/* === Спокойное оформление остальных экранов (в стиле словаря) === */
+.page-title, .section-title, .section-head h2 { font-family: Georgia, 'PT Serif', 'Noto Serif', serif; font-weight: 700; }
+.course-card, .panel-card, .quiz-card, .stat-card { border-width: 1px; box-shadow: none; border-radius: 12px; }
+.page-sub { font-weight: 500; }
+.hero-card,.hero-badge { border-width: 1px; box-shadow: none; border-radius: 12px; }

@@ -1342,6 +1342,19 @@
  panelOpen: false, previewAudio: null,
  quizList: [], quizIdx: 0, quizScore: 0, quizAnswered: false, quizMarks: [], mascotPhase: 0
  };
+// Кнопки на экране блокировки и в наушниках
+function updateMediaSession() {
+  if (!('mediaSession' in navigator) || !vp.course) return;
+  const scene = vp.course.scenes[vp.sceneIdx];
+  navigator.mediaSession.metadata = new MediaMetadata({ title: scene.h, artist: 'Гит', album: vp.course.title });
+  const go = d => { const i = vp.sceneIdx + d; if (i >= 0 && i < vp.course.scenes.length) jumpToScene(i, 0, true); };
+  const set = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) {} };
+  set('play', () => { if (!vp.playing) togglePlay(); });
+  set('pause', () => { if (vp.playing) togglePlay(); });
+  set('previoustrack', () => go(-1));
+  set('nexttrack', () => go(1));
+}
+
 
  function ensureAudioEl() {
  if (vp.audioEl) return vp.audioEl;
@@ -1353,6 +1366,7 @@
  if (nextIdx >= vp.course.scenes.length) finishVideoToQuiz();
  else jumpToScene(nextIdx, 0, true);
  });
+ el.addEventListener('play', updateMediaSession);
  vp.audioEl = el;
  return el;
  }
@@ -2477,6 +2491,8 @@ function ensureOuterRing() {}
  function pausePlayerForBackground() {
  const overlay = document.getElementById('player-overlay');
  if (!overlay || overlay.classList.contains('hidden')) return;
+ // Записанная озвучка играет и в фоне; голос браузера там ненадёжен, его ставим на паузу
+ if (vp && vp.audioActive && vp.voice && vp.audioEl && !vp.audioEl.paused) return;
  if (vp && vp.course && vp.playing) {
  pausedByBackground = true;
  togglePlay();
@@ -2595,7 +2611,7 @@ function renderGlossary() {
  ? '<button type="button" class="glossary-src" onclick="openCourse(' + item.courseId + ')">Урок: ' + esc(item.courseTitle || '') + ' →</button>'
  : '';
  return head + '<div class="glossary-card">' +
- '<div class="glossary-top"><div class="glossary-term">' + esc(item.term) + '</div><span class="glossary-cat">' + esc(item.cat || 'Термин') + '</span></div>' +
+ '<div class="glossary-top"><div class="glossary-term">' + esc(item.term.replace(/^[а-яё](?=[а-яё-]*(\s|$))/, c => c.toUpperCase())) + '</div><span class="glossary-cat">' + esc(item.cat || 'Термин') + '</span></div>' +
  '<div class="glossary-desc">' + esc(item.desc) + '</div>' +
  srcBtn +
  '</div>';

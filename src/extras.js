@@ -434,7 +434,7 @@ new MutationObserver(scheduleApplyTopicIcons).observe(document.body, { childList
 const line = d => '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
 const label = (x, y, t) => '<text x="' + x + '" y="' + y + '" font-size="14" fill="currentColor" text-anchor="middle">' + t + '</text>';
 const DIAGRAMS = {
-  7: line('M20 100H260M30 110V10') + line('M40 95Q140 90 230 15') + line('M90 100L220 45') + label(215, 75, 'касательная') + label(90, 40, 'f(x)'),
+  7: line('M20 100H260M30 110V10') + line('M40 95Q140 90 230 15') + line('M90 93L220 38') + label(215, 75, 'касательная') + label(90, 40, 'f(x)'),
   208: line('M20 60H100M180 60H260M100 30V90L170 60ZM180 30V90') + label(55, 45, 'анод') + label(225, 45, 'катод') + label(140, 112, 'ток →'),
   403: line('M20 30Q80 130 140 60T260 90') + line('M20 90Q80 -10 140 60T260 30') + line('M50 45V75M90 48V74M190 46V76M230 47V73') + label(140, 112, 'A–T   G–C'),
   211: line('M20 60H260M140 10V110') + line('M40 25H140L250 95') + line('M40 25L250 95') + label(195, 50, 'F') + label(140, 118, 'линза'),
