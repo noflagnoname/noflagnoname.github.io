@@ -1216,7 +1216,7 @@
 
  // ===== Друзья =====
 // Чтобы друзья видели друг друга, впишите адрес и publishable-ключ проекта Supabase (инструкция в supabase.sql)
-const FRIENDS_SERVER = { url: '', key: '' };
+const FRIENDS_SERVER = { url: 'https://nlvamyrevdeefwztzeot.supabase.co', key: 'sb_publishable_orh2nFHMS07ss5XW1spd_Q_BSYjVfes' };
 let friendsSyncedAt = 0;
 function friendsReady() { return /^https:\/\//.test(FRIENDS_SERVER.url) && !!FRIENDS_SERVER.key; }
 async function friendsRpc(fn, args) {
