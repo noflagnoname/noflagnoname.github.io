@@ -1972,3 +1972,13 @@ body.dark-theme #glossary-list .glossary-card.open { background: rgba(74, 212, 1
 
 .friend-note { margin: 6px 0 8px; font-size: 0.75rem; color: var(--muted); }
 #friend-self b { color: var(--ink); user-select: all; }
+
+#welcome-ov { position: fixed; inset: 0; z-index: 10000; background: #0f1412; }
+#welcome-ov video { width: 100%; height: 100%; object-fit: contain; }
+#welcome-ov button { position: absolute; border: 0; border-radius: 99px; font: 800 1rem var(--font-sans); cursor: pointer; }
+#welcome-ov .w-skip { top: calc(36px + env(safe-area-inset-top, 0px)); right: 12px; padding: 9px 16px; background: rgba(0,0,0,.6); color: #fff; }
+#welcome-ov .w-play { top: 50%; left: 50%; transform: translate(-50%,-50%); padding: 18px 30px; background: #fff; color: #1C2521; }
+#welcome-ov .w-play[hidden] { display: none; }
+/* Дерево издалека: только крупные названия направлений */
+.far .module-pod-title { display: none; }
+.far .sector-label, .far.grouped-mode .sector-label { font-size: 30px; }

@@ -2270,6 +2270,7 @@ function ensureOuterRing() {}
  writeStorage(FTUE_DONE_KEY, '1');
  return;
  }
+ if (window.playWelcome && playWelcome(openFtueIfNeeded)) return;
  renderFtueOverlay();
  const el = document.getElementById('ftue-overlay');
  if (el) el.classList.remove('hidden');
@@ -3332,7 +3333,7 @@ function renderDailyCards() {
 }
 
 
-function renderHome() { renderHomeStep2.apply(this, arguments); renderDailyCards(); }
+function renderHome() { renderHomeStep2.apply(this, arguments); renderDailyCards(); if (window.applyBranchTheme) applyBranchTheme(); }
 
 
 function renderQuizzesTab() {

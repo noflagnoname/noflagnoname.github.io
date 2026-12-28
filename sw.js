@@ -1,5 +1,7 @@
-const CACHE_NAME = 'git-skill-tree-v40-20261228';
+self.addEventListener('fetch', e => { if (e.request.url.endsWith('.mp4')) e.stopImmediatePropagation(); });
+const CACHE_NAME = 'git-skill-tree-v23-20261228';
 const CORE_ASSETS = [
+  './src/welcome.js',
   './',
   './index.html',
   './media-manifest.json',
@@ -92,3 +94,6 @@ self.addEventListener('fetch', (event) => {
     }).catch(() => caches.match(req).then((cached) => cached || Response.error()))
   );
 });
+
+
+// Видео не перехватываем: ему нужны запросы по частям
