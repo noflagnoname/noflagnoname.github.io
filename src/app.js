@@ -381,7 +381,7 @@
  ['hero-mascot-img', 'quiz-hero-mascot', 'vp-mascot-img', 'quiz-mascot-img'].forEach(id => { const el = document.getElementById(id); if (el) el.src = asset.full; });
  }
 
- function updateProgressBadges() {
+ function updateProgressBadgesStep1() {
  const done = state.completed.length;
  const total = COURSES.length;
  const sEl = document.getElementById('top-streak');
@@ -429,7 +429,7 @@
  }
 
  /* GOAL & HOME */
- function setGoalByIdx(i) {
+ function setGoalByIdxStep1(i) {
  const n = SKILL_NODES[i];
  if (!n) return;
  state.goalId = n.id;
@@ -471,7 +471,7 @@
  }
  }
 
- function renderHome() {
+ function renderHomeStep1() {
  applySkinToDOM();
  updateProgressBadges();
  const goalId = state.goalId || 'bridge_ml';
@@ -856,7 +856,7 @@
  ' A ' + rInner + ' ' + rInner + ' 0 0 0 ' + x4.toFixed(1) + ' ' + y4.toFixed(1) + ' Z';
  }
 
- function renderRadialTree() {
+ function renderRadialTreeStep1() {
  initRadialPan();
  syncTreeCoords();
  renderTreeViewBar();
@@ -1000,7 +1000,7 @@
  document.getElementById('tree-goal-clear').classList.toggle('hidden', !gn);
  }
 
- function openSkillNodeSheet(i) {
+ function openSkillNodeSheetStep1(i) {
  const n = SKILL_NODES[i];
  if (!n) return;
  currentSheetDir = null;
@@ -1171,7 +1171,7 @@
  }
 
  /* QUIZZES & PROFILE */
- function renderQuizzesTab() {
+ function renderQuizzesTabStep1() {
  applySkinToDOM();
  document.getElementById('quiz-packs-grid').innerHTML = LEARN_DIRS.map((d, i) => {
  const m = DIR_META[d];
@@ -1202,7 +1202,7 @@
  }).join('');
  }
 
- function renderProfile() {
+ function renderProfileStep1() {
  renderWardrobe();
  document.getElementById('st-xp').textContent = String(calcXP());
  document.getElementById('st-done').textContent = state.completed.length + '/' + COURSES.length;
@@ -1211,63 +1211,108 @@
  renderFriendsAndChat();
  }
 
- function renderWardrobe() {
- const sel = SKINS.find(s => s.id === state.previewSkin) || SKINS[0];
- document.getElementById('skins-unlocked-count').textContent = 'Разблокировано: ' + SKINS.length + ' из ' + SKINS.length;
- document.getElementById('wp-name').textContent = sel.name;
- document.getElementById('wp-sub').textContent = state.skin === sel.id ? 'Надет сейчас' : 'Готов к примерке';
- document.getElementById('wp-pill').textContent = state.skin === sel.id ? 'Активен' : 'Превью';
- document.getElementById('wp-stage-inner').innerHTML = '<img src="' + skinAsset(sel.id).full + '" alt="' + esc(sel.name) + '" draggable="false" />';
+ 
+ 
 
- document.getElementById('skins-grid').innerHTML = SKINS.map((s, i) => {
- const isSel = s.id === state.previewSkin;
- const isEq = s.id === state.skin;
- return (
- '<button class="skin-card ' + (isSel ? 'selected' : '') + '" type="button" onclick="selectPreviewSkinIdx(' + i + ')">' +
- '<div class="skin-thumb"><img src="' + skinAsset(s.id).avatar + '" alt="' + esc(s.name) + '" draggable="false" /></div>' +
- '<div class="skin-name">' + esc(s.name) + '</div>' +
- '<div class="skin-status-row"><span class="skin-badge ' + (isEq ? 'active' : '') + '">' + (isEq ? 'Выбран' : 'Доступен') + '</span><span class="skin-caption">' + esc(s.desc) + '</span></div>' +
- '</button>'
- );
- }).join('');
+ // ===== Друзья =====
+// Чтобы друзья видели друг друга, впишите адрес и publishable-ключ проекта Supabase (инструкция в supabase.sql)
+const FRIENDS_SERVER = { url: '', key: '' };
+let friendsSyncedAt = 0;
+function friendsReady() { return /^https:\/\//.test(FRIENDS_SERVER.url) && !!FRIENDS_SERVER.key; }
+async function friendsRpc(fn, args) {
+  const r = await fetch(FRIENDS_SERVER.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+    method: 'POST', headers: { apikey: FRIENDS_SERVER.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('friends ' + r.status);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+function friendSecret() {
+  let s = readStorage('git_friend_secret', '');
+  if (!s) {
+    s = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+    writeStorage('git_friend_secret', s);
+  }
+  return s;
+}
+async function syncFriends(force) {
+  if (!friendsReady() || (!force && Date.now() - friendsSyncedAt < 30000)) return;
+  friendsSyncedAt = Date.now();
+  try {
+    const nick = readStorage('git_friend_nick', '');
+    // на сервер ничего не уходит, пока человек сам не ввёл ник
+    if (nick) writeStorage('git_friend_code', await friendsRpc('save_profile', { p_secret: friendSecret(), p_nick: nick, p_xp: calcXP(), p_done: state.completed.length }));
+    const codes = state.friends.map(f => f.code).filter(Boolean);
+    if (codes.length) {
+      const rows = await friendsRpc('get_profiles', { p_codes: codes });
+      state.friends.forEach(f => { const row = rows.find(x => x.code === f.code); if (row) Object.assign(f, { name: row.nick, xp: row.xp, done: row.done }); });
+      saveState();
+    }
+    renderFriendsAndChat();
+  } catch (e) { showToast('Друзья: нет связи с сервером'); }
+}
+async function saveFriendNick() {
+  const nick = document.getElementById('friend-nick').value.trim().slice(0, 28);
+  try {
+    if (!nick && readStorage('git_friend_code', '')) {
+      await friendsRpc('delete_profile', { p_secret: friendSecret() });
+      writeStorage('git_friend_code', '');
+    }
+    writeStorage('git_friend_nick', nick);
+    document.activeElement.blur();
+    await syncFriends(true);
+    renderFriendsAndChat();
+    showToast(nick ? 'Профиль сохранён' : 'Профиль удалён с сервера');
+  } catch (e) { showToast('Друзья: нет связи с сервером'); }
+}
+function renderFriendSelf() {
+  const box = document.getElementById('friend-self');
+  if (document.activeElement && document.activeElement.id === 'friend-nick') return;
+  document.getElementById('friend-input').placeholder = friendsReady() ? 'Код друга...' : 'Ник друга...';
+  if (!friendsReady()) { box.innerHTML = '<p class="friend-note">Сервер друзей пока не подключён: список хранится только на этом устройстве.</p>'; return; }
+  const code = readStorage('git_friend_code', '');
+  box.innerHTML = '<div class="inline-form"><input id="friend-nick" type="text" maxlength="28" placeholder="Мой ник" value="' + esc(readStorage('git_friend_nick', '')) + '"/>' +
+    '<button class="btn-secondary" type="button" onclick="saveFriendNick()">Сохранить</button></div>' +
+    '<p class="friend-note">' + (code ? 'Мой код: <b>' + esc(code) + '</b>' : 'Введите ник, чтобы получить код. Ник и прогресс увидят те, у кого он есть.') + '</p>';
+}
+function renderFriendsAndChat() {
+  renderFriendSelf();
+  syncFriends();
+  document.getElementById('friends-count').textContent = String(state.friends.length);
+  document.getElementById('friends-list').innerHTML = state.friends.length
+    ? state.friends.map((f, i) => (
+        '<div class="friend-row"><div class="friend-left"><div class="friend-ava">' + esc(String(f.name || '?').replace(/^@/, '').slice(0, 1).toUpperCase() || '?') + '</div>' +
+        '<div><div style="font-size:0.84375rem;font-weight:800;">' + esc(f.name) + '</div><div style="font-size:0.6875rem;color:var(--muted);font-weight:700;">' +
+        (f.code ? clampNum(f.xp, 0, 1000000, 0) + ' XP' : 'Локально') + ' • ' + clampNum(f.done, 0, COURSES.length, 0) + '/' + COURSES.length + '</div></div></div>' +
+        '<button class="del-btn" type="button" onclick="removeFriend(' + i + ')" aria-label="Удалить">' + ICONS.trash + '</button></div>'
+      )).join('')
+    : '<div class="empty-box">Список честно пуст — никаких ботов.</div>';
 
- const applyBtn = document.getElementById('apply-skin-btn');
- applyBtn.textContent = state.skin === sel.id ? 'Скин уже надет' : ('Применить скин «' + sel.name + '»');
- applyBtn.classList.toggle('equipped', state.skin === sel.id);
- }
- function applySelectedSkin() {
- const sel = SKINS.find(s => s.id === state.previewSkin);
- if (!sel) return;
- state.skin = sel.id; saveState(); applySkinToDOM(); renderWardrobe();
- showToast('Надет скин «' + sel.name + '»');
- }
-
- function renderFriendsAndChat() {
- document.getElementById('friends-count').textContent = String(state.friends.length);
- document.getElementById('friends-list').innerHTML = state.friends.length
- ? state.friends.map((f, i) => (
- '<div class="friend-row"><div class="friend-left"><div class="friend-ava">' + esc(String(f.name || '?').replace(/^@/, '').slice(0, 1).toUpperCase() || '?') + '</div>' +
- '<div><div style="font-size:0.84375rem;font-weight:800;">' + esc(f.name) + '</div><div style="font-size:0.6875rem;color:var(--muted);font-weight:700;">Локально • ' + clampNum(f.done, 0, COURSES.length, 0) + '/' + COURSES.length + '</div></div></div>' +
- '<button class="del-btn" type="button" onclick="removeFriend(' + i + ')" aria-label="Удалить">' + ICONS.trash + '</button></div>'
- )).join('')
- : '<div class="empty-box">Список честно пуст — никаких ботов. Добавь друзей по нику ниже.</div>';
-
- document.getElementById('chat-list').innerHTML = state.chat.length
+  document.getElementById('chat-list').innerHTML = state.chat.length
  ? state.chat.map((m, i) => (
  '<div class="msg-row"><div style="min-width:0;"><div style="font-size:0.8125rem;font-weight:700;word-break:break-word;">' + esc(m.text) + '</div><div style="font-size:0.6875rem;color:var(--muted);margin-top:2px;">' + esc(m.time || '') + '</div></div>' +
  '<button class="del-btn" type="button" onclick="removeMsg(' + i + ')" aria-label="Удалить">' + ICONS.trash + '</button></div>'
  )).join('')
  : '<div class="empty-box">Заметок пока нет — сохраняй сюда мысли по темам.</div>';
  }
- function addFriendSubmit(ev) {
- ev.preventDefault();
- const inp = document.getElementById('friend-input');
- const name = (inp.value || '').trim();
- if (!name) return;
- if (state.friends.some(f => f.name.toLowerCase() === name.toLowerCase())) { showToast('Такой ник уже есть'); return; }
- state.friends.push({ name: name, done: 0 }); inp.value = ''; saveState(); renderFriendsAndChat(); showToast('Друг добавлен');
- }
- function removeFriend(i) { if (i >= 0 && i < state.friends.length) { state.friends.splice(i, 1); saveState(); renderFriendsAndChat(); } }
+ async function addFriendSubmit(ev) {
+  ev.preventDefault();
+  const inp = document.getElementById('friend-input');
+  const value = (inp.value || '').trim();
+  if (!value) return;
+  let friend = { name: value, done: 0 };
+  if (friendsReady()) {
+    const code = value.toUpperCase();
+    if (!/^[0-9A-F]{10}$/.test(code)) { showToast('Код — это 10 символов'); return; }
+    if (code === readStorage('git_friend_code', '')) { showToast('Это ваш код'); return; }
+    if (state.friends.some(f => f.code === code)) { showToast('Этот друг уже есть'); return; }
+    let rows;
+    try { rows = await friendsRpc('get_profiles', { p_codes: [code] }); } catch (e) { showToast('Друзья: нет связи с сервером'); return; }
+    if (!rows.length) { showToast('Код не найден'); return; }
+    friend = { name: rows[0].nick, code: code, xp: rows[0].xp, done: rows[0].done };
+  } else if (state.friends.some(f => f.name.toLowerCase() === value.toLowerCase())) { showToast('Такой ник уже есть'); return; }
+  state.friends.push(friend); inp.value = ''; saveState(); renderFriendsAndChat(); showToast('Друг добавлен');
+}
+function removeFriend(i) { if (i >= 0 && i < state.friends.length) { state.friends.splice(i, 1); saveState(); renderFriendsAndChat(); } }
  function addMsgSubmit(ev) {
  ev.preventDefault();
  const inp = document.getElementById('chat-input');
@@ -1279,12 +1324,14 @@
  }
  function removeMsg(i) { if (i >= 0 && i < state.chat.length) { state.chat.splice(i, 1); saveState(); renderFriendsAndChat(); } }
  function copyInvite() {
- const txt = 'Зацени «Гит» — ' + COURSES.length + ' коротких разборов и RPG-дерево знаний по 7 наукам!';
+ let txt = 'Зацени «Гит» — ' + COURSES.length + ' коротких разборов и RPG-дерево знаний по 7 наукам!';
+  const myCode = readStorage('git_friend_code', '');
+  if (myCode) txt += ' Мой код друга: ' + myCode;
  try { navigator.clipboard.writeText(txt).then(() => showToast('Приглашение скопировано')).catch(() => showToast('Скопируй вручную')); }
  catch (e) { showToast('Скопируй вручную'); }
  }
  let resetArmTimer = null;
- function handleResetProgress() {
+ function handleResetProgressStep1() {
  const btn = document.getElementById('reset-btn');
  if (!state.resetArmed) {
  state.resetArmed = true; btn.textContent = 'Точно сбросить? Нажми ещё раз';
@@ -1462,7 +1509,7 @@ function updateMediaSession() {
  if (vp.previewAudio) { try { vp.previewAudio.pause(); } catch (e) {} vp.previewAudio = null; }
  if (vp.audioEl) { try { vp.audioEl.pause(); } catch (e) {} }
  }
- function activateSceneAudio(idx, offsetSec, shouldPlay) {
+ function activateSceneAudioStep1(idx, offsetSec, shouldPlay) {
  if (!vp.course) return;
  const scene = vp.course.scenes[idx]; if (!scene) return;
  const token = ++vp.sceneToken;
@@ -1508,7 +1555,7 @@ function updateMediaSession() {
  function openIntro() { startPlayer(INTRO_COURSE); }
 
  /* === PLAYER CONTROLS === */
- function startPlayer(course, opts) {
+ function startPlayerStep1(course, opts) {
  stopAllAudio(); vp.course = course;
  vp.quizContext = { type: course.isIntro ? 'intro' : 'course', id: course.id, title: course.title, dir: course.dir };
  vp.sceneDur = course.sceneDur || DEFAULT_SCENE_DUR;
@@ -1546,7 +1593,7 @@ function updateMediaSession() {
  }
  renderVideoFrame(true); activateSceneAudio(startScene, startOffset, true); startPlayerLoop();
  }
- function closePlayer() {
+ function closePlayerStep1() {
  stopAllAudio(); clearInterval(vp.timer); vp.timer = null; vp.playing = false; vp.course = null; vp.sceneToken++;
  document.getElementById('player-overlay').classList.add('hidden');
  updateProgressBadges();
@@ -1584,7 +1631,7 @@ function updateMediaSession() {
  renderVideoFrame(true);
  }, 50);
  }
- function renderVideoFrame(syncScrub) {
+ function renderVideoFrameStep1(syncScrub) {
  const c = vp.course; if (!c) return;
  const total = getCourseTotalDur(); const loc = locateElapsed(vp.elapsed); const scene = c.scenes[loc.idx];
  const scenePct = loc.dur > 0 ? Math.min(100, (loc.offset / loc.dur) * 100) : 0;
@@ -1740,18 +1787,8 @@ let showCrossClusterEdges = false;
  applySkinToDOM();
  launchQuiz(qs, { type: 'dir', dir: dir, title: DIR_META[dir].short });
  }
- function startBlitzQuiz() {
- const pool = [];
- COURSES.forEach(c => (c.quizzes || []).forEach(q => pool.push(q)));
- for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
- document.getElementById('vp-dir-pill').textContent = 'Блиц • 5 вопросов';
- document.getElementById('vp-bm-btn').classList.add('hidden');
- document.getElementById('vp-segs').innerHTML = '';
- document.getElementById('player-overlay').classList.remove('hidden');
- applySkinToDOM();
- launchQuiz(pool.slice(0, 5), { type: 'blitz', title: 'Блиц-тренировка' });
- }
- function launchQuiz(list, ctx) {
+ 
+ function launchQuizStep1(list, ctx) {
  list = list.map(q => {
  const order = q.opts.map((_, i) => i);
  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
@@ -1764,7 +1801,7 @@ let showCrossClusterEdges = false;
  document.getElementById('vp-quiz').classList.remove('hidden');
  toggleVoicePanel(false); if (typeof closeTermPopup === 'function') closeTermPopup(); renderQuizStep();
  }
- function renderQuizStep() {
+ function renderQuizStepStep1() {
  const host = document.getElementById('vp-quiz');
  const asset = skinAsset(state.skin);
  const list = vp.quizList;
@@ -1796,7 +1833,7 @@ let showCrossClusterEdges = false;
  item.opts.map((o, i) => '<button class="quiz-opt" type="button" data-idx="' + i + '" onclick="answerQuiz(' + i + ')">' + esc(o) + '</button>').join('') +
  '</div><div id="quiz-feedback"></div>';
  }
- function answerQuiz(idx) {
+ function answerQuizStep1(idx) {
  if (vp.quizAnswered) return;
  vp.quizAnswered = true;
  const item = vp.quizList[vp.quizIdx];
@@ -1924,7 +1961,7 @@ function ensureOuterRing() {}
  window.__GIT_BOOTED = true;
  rebuildCourseIndex();
  installMobileResilience();
- bootstrapMobileApp();
+  // запуск перенесён в конец файла: там уже объявлено всё, что нужно для отрисовки
  
 // === UPGRADE PACK: SRS Quizzes, Export/Import JSON, Dynamic Counters, Lesson Resume & A11y ===
  function getSrsMap() {
@@ -1947,20 +1984,18 @@ function ensureOuterRing() {}
  }
 
  // Override answerQuiz to track SRS stats
- const _origAnswerQuiz = typeof answerQuiz === 'function' ? answerQuiz : null;
- if (_origAnswerQuiz) {
- answerQuiz = function(idx) {
+ 
+ function answerQuizStep2(idx) {
  if (vp && !vp.quizAnswered && vp.quizList && vp.quizList[vp.quizIdx]) {
  const item = vp.quizList[vp.quizIdx];
  const cid = item._courseId != null ? item._courseId : (vp.quizContext && vp.quizContext.type === 'course' ? vp.quizContext.id : null);
  recordQuizSrs(cid, idx === item.ans);
  }
- return _origAnswerQuiz.apply(this, arguments);
- };
+ return answerQuizStep1.apply(this, arguments);
  }
 
  // Upgrade startBlitzQuiz to prioritize missed / stale questions (spaced repetition)
- startBlitzQuiz = function() {
+ function startBlitzQuiz() {
  const srs = getSrsMap();
  const pool = [];
  const now = Date.now();
@@ -1984,7 +2019,7 @@ function ensureOuterRing() {}
  document.getElementById('player-overlay').classList.remove('hidden');
  if (typeof applySkinToDOM === 'function') applySkinToDOM();
  launchQuiz(picked.slice(0, 5), { type: 'blitz', title: 'Блиц-тренировка (SRS)' });
- };
+ }
 
  // Export & Import JSON backup
  function exportProgressJSON() {
@@ -2062,7 +2097,8 @@ function ensureOuterRing() {}
  if (Array.isArray(d.friends)) {
  nextState.friends = d.friends
  .filter(item => item && typeof item.name === 'string' && item.name.trim())
- .map(item => ({ name: item.name.trim().slice(0, 80), done: clampNum(item.done, 0, COURSES.length, 0) }));
+ .map(item => Object.assign({ name: item.name.trim().slice(0, 80), done: clampNum(item.done, 0, COURSES.length, 0) },
+        /^[0-9A-F]{10}$/.test(item.code) ? { code: item.code, xp: clampNum(item.xp, 0, 1000000, 0) } : {}));
  }
  const rawChat = Array.isArray(d.chat) ? d.chat : (Array.isArray(d.messages) ? d.messages : null);
  if (rawChat) {
@@ -2194,9 +2230,8 @@ function ensureOuterRing() {}
  });
 
  // Save/restore lesson resume position in localStorage
- const _origClosePlayer = typeof closePlayer === 'function' ? closePlayer : null;
- if (_origClosePlayer) {
- closePlayer = function() {
+ 
+ function closePlayerStep2() {
  try {
  if (vp && vp.course && vp.course.id && typeof vp.elapsed === 'number' && vp.elapsed > 2) {
  const posMap = readStorageJSON('v238_lesson_pos', {});
@@ -2204,18 +2239,15 @@ function ensureOuterRing() {}
  writeStorage('v238_lesson_pos', JSON.stringify(posMap));
  }
  } catch (_) {}
- return _origClosePlayer.apply(this, arguments);
- };
+ return closePlayerStep1.apply(this, arguments);
  }
 
  // Run dynamic counters sync on load
  syncDynamicCounters();
- const _origUpdateBadges = typeof updateProgressBadges === 'function' ? updateProgressBadges : null;
- if (_origUpdateBadges) {
- updateProgressBadges = function() {
- _origUpdateBadges.apply(this, arguments);
+ 
+ function updateProgressBadges() {
+ updateProgressBadgesStep1.apply(this, arguments);
  syncDynamicCounters();
- };
  }
 
 
@@ -2291,10 +2323,9 @@ function ensureOuterRing() {}
  }
 
  // Wrap renderRadialTree to highlight "available now" nodes with pulsing halo
- const _origRenderRadialTreeDay1 = typeof renderRadialTree === 'function' ? renderRadialTree : null;
- if (_origRenderRadialTreeDay1) {
- renderRadialTree = function() {
- _origRenderRadialTreeDay1.apply(this, arguments);
+ 
+ function renderRadialTreeStep2() {
+ renderRadialTreeStep1.apply(this, arguments);
  const svg = document.getElementById('radial-tree-svg');
  if (!svg) return;
  const ns = 'http://www.w3.org/2000/svg';
@@ -2311,7 +2342,6 @@ function ensureOuterRing() {}
  halo.setAttribute('r', String(nr + 7));
  svg.appendChild(halo);
  });
- };
  }
 
  // Trigger FTUE on first visit after boot settles
@@ -2332,23 +2362,20 @@ function ensureOuterRing() {}
  }
 
  // Wrap setGoalByIdx to auto-focus camera on selected goal when in Tree view
- const _origSetGoalByIdxDay2 = typeof setGoalByIdx === 'function' ? setGoalByIdx : null;
- if (_origSetGoalByIdxDay2) {
- setGoalByIdx = function(i) {
- const res = _origSetGoalByIdxDay2.apply(this, arguments);
+ 
+ function setGoalByIdx(i) {
+ const res = setGoalByIdxStep1.apply(this, arguments);
  const n = SKILL_NODES[i];
  if (n && state.tab === 'tree' && state.treeMode === 'graph') {
  requestAnimationFrame(() => focusNodeOnRadial(n.id));
  }
  return res;
- };
  }
 
  // Enhance renderRadialTree with larger invisible touch hitboxes for mobile fingers
- const _origRenderRadialTreeDay2 = typeof renderRadialTree === 'function' ? renderRadialTree : null;
- if (_origRenderRadialTreeDay2) {
- renderRadialTree = function() {
- _origRenderRadialTreeDay2.apply(this, arguments);
+ 
+ function renderRadialTree() {
+ renderRadialTreeStep2.apply(this, arguments);
  const svg = document.getElementById('radial-tree-svg');
  if (!svg) return;
  const ns = 'http://www.w3.org/2000/svg';
@@ -2366,7 +2393,6 @@ function ensureOuterRing() {}
  pad.setAttribute('r', String(Math.max(28, r + 10)));
  g.insertBefore(pad, mainCircle);
  });
- };
  }
 
  // Quiz combo & missed-questions tracker
@@ -2374,19 +2400,16 @@ function ensureOuterRing() {}
  let quizBestCombo = 0;
  let quizMissed = [];
 
- const _origLaunchQuizDay2 = typeof launchQuiz === 'function' ? launchQuiz : null;
- if (_origLaunchQuizDay2) {
- launchQuiz = function(list, ctx) {
+ 
+ function launchQuiz(list, ctx) {
  quizCombo = 0;
  quizBestCombo = 0;
  quizMissed = [];
- return _origLaunchQuizDay2.apply(this, arguments);
- };
+ return launchQuizStep1.apply(this, arguments);
  }
 
- const _origAnswerQuizDay2 = typeof answerQuiz === 'function' ? answerQuiz : null;
- if (_origAnswerQuizDay2) {
- answerQuiz = function(idx) {
+ 
+ function answerQuiz(idx) {
  if (vp && !vp.quizAnswered && vp.quizList && vp.quizList[vp.quizIdx]) {
  const item = vp.quizList[vp.quizIdx];
  if (idx === item.ans) {
@@ -2397,8 +2420,7 @@ function ensureOuterRing() {}
  quizMissed.push(Object.assign({}, item));
  }
  }
- return _origAnswerQuizDay2.apply(this, arguments);
- };
+ return answerQuizStep2.apply(this, arguments);
  }
 
  function retryMissedQuiz() {
@@ -2407,10 +2429,9 @@ function ensureOuterRing() {}
  launchQuiz(retryList, { type: 'retry', title: 'Работа над ошибками' });
  }
 
- const _origRenderQuizStepDay2 = typeof renderQuizStep === 'function' ? renderQuizStep : null;
- if (_origRenderQuizStepDay2) {
- renderQuizStep = function() {
- _origRenderQuizStepDay2.apply(this, arguments);
+ 
+ function renderQuizStepStep2() {
+ renderQuizStepStep1.apply(this, arguments);
  const host = document.getElementById('vp-quiz');
  if (!host) return;
 
@@ -2452,7 +2473,6 @@ function ensureOuterRing() {}
  }
  }
  }
- };
  }
 
 
@@ -2477,15 +2497,13 @@ function ensureOuterRing() {}
  } catch (_) {}
  }
 
- const _origActivateSceneAudioDay3 = typeof activateSceneAudio === 'function' ? activateSceneAudio : null;
- if (_origActivateSceneAudioDay3) {
- activateSceneAudio = function(idx) {
- const res = _origActivateSceneAudioDay3.apply(this, arguments);
+ 
+ function activateSceneAudio(idx) {
+ const res = activateSceneAudioStep1.apply(this, arguments);
  if (vp && vp.course && Array.isArray(vp.course.scenes) && idx + 1 < vp.course.scenes.length) {
  preloadNextSceneAudio(idx + 1);
  }
  return res;
- };
  }
 
  function pausePlayerForBackground() {
@@ -2553,6 +2571,19 @@ function ensureOuterRing() {}
 
 // === V7: Glossary Tab & Auto-Popup Terms During Video ===
 let glossaryQuery = '';
+const glossaryOpenKeys = new Set();
+function toggleGlossaryItem(btn) {
+  const card = btn && btn.closest('.glossary-card');
+  if (!card) return;
+  const key = card.getAttribute('data-term-key') || '';
+  const willOpen = !card.classList.contains('open');
+  card.classList.toggle('open', willOpen);
+  btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  if (key) {
+    if (willOpen) glossaryOpenKeys.add(key);
+    else glossaryOpenKeys.delete(key);
+  }
+}
 let termPopupTimer = null;
 let lastAutoPopupKey = '';
 let lastShownTermKey = '';
@@ -2577,7 +2608,7 @@ function setGlossaryDir(i) {
   glossaryDir = ['Все', ...new Set((window.GLOSSARY || []).map(glossaryDirOf))][i] || 'Все';
   renderGlossary();
 }
-function renderGlossary() {
+function renderGlossaryStep1() {
   const host = document.getElementById('glossary-list');
   const sub = document.getElementById('glossary-sub');
   const list = Array.isArray(window.GLOSSARY) ? window.GLOSSARY : [];
@@ -2604,18 +2635,30 @@ function renderGlossary() {
     return;
   }
   let letter = '';
+  const autoOpen = Boolean(glossaryQuery && filtered.length <= 3);
   host.innerHTML = filtered.map(item => {
     const first = item.term.charAt(0).toUpperCase();
     const head = first !== letter ? '<div class="gl-letter">' + esc(letter = first) + '</div>' : '';
- const srcBtn = item.courseId != null
- ? '<button type="button" class="glossary-src" onclick="openCourse(' + item.courseId + ')">Урок: ' + esc(item.courseTitle || '') + ' →</button>'
- : '';
- return head + '<div class="glossary-card">' +
- '<div class="glossary-top"><div class="glossary-term">' + esc(item.term.replace(/^[а-яё](?=[а-яё-]*(\s|$))/, c => c.toUpperCase())) + '</div><span class="glossary-cat">' + esc(item.cat || 'Термин') + '</span></div>' +
- '<div class="glossary-desc">' + esc(item.desc) + '</div>' +
- srcBtn +
- '</div>';
- }).join('');
+    const termKey = String(item.term || '').trim().toLowerCase();
+    const isOpen = autoOpen || glossaryOpenKeys.has(termKey);
+    const displayTerm = item.term.replace(/^[а-яё](?=[а-яё-]*(\s|$))/, c => c.toUpperCase());
+    const srcBtn = item.courseId != null
+      ? '<button type="button" class="glossary-src" onclick="event.stopPropagation(); openCourse(' + item.courseId + ')">Урок: ' + esc(item.courseTitle || '') + ' →</button>'
+      : '';
+    return head + '<div class="glossary-card' + (isOpen ? ' open' : '') + '" data-term-key="' + esc(termKey) + '">' +
+      '<button type="button" class="glossary-top glossary-toggle" aria-expanded="' + (isOpen ? 'true' : 'false') + '" onclick="toggleGlossaryItem(this)">' +
+        '<div class="glossary-term">' + esc(displayTerm) + '</div>' +
+        '<span class="glossary-meta">' +
+          '<span class="glossary-cat">' + esc(item.cat || 'Термин') + '</span>' +
+          '<svg class="glossary-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>' +
+        '</span>' +
+      '</button>' +
+      '<div class="glossary-body">' +
+        '<div class="glossary-desc">' + esc(item.desc) + '</div>' +
+        srcBtn +
+      '</div>' +
+    '</div>';
+  }).join('');
 }
 
 function escapeRegExp(s) {
@@ -2630,7 +2673,7 @@ function termMatchesText(term, hay) {
  return re.test(hay);
 }
 
-function showTermPopup(item, autoHideMs) {
+function showTermPopupStep1(item, autoHideMs) {
  const popup = document.getElementById('vp-term-popup');
  if (!popup || !item) return;
  const isFact = !!item.isFact;
@@ -2678,11 +2721,10 @@ function findSceneTermMatch(scene, course, excludeKeys) {
  return fallback;
 }
 
-const _origRenderVideoFrameV7 = typeof renderVideoFrame === 'function' ? renderVideoFrame : null;
-if (_origRenderVideoFrameV7) {
- renderVideoFrame = function(syncScrub) {
+
+function renderVideoFrame(syncScrub) {
  const prevScene = vp.lastSceneRendered;
- const res = _origRenderVideoFrameV7.apply(this, arguments);
+ const res = renderVideoFrameStep1.apply(this, arguments);
  if (vp.course && vp.playing && vp.lastSceneRendered !== prevScene) {
  const loc = locateElapsed(vp.elapsed);
  const scene = vp.course.scenes[loc.idx];
@@ -2703,19 +2745,16 @@ if (_origRenderVideoFrameV7) {
  }
  }
  return res;
- };
-}
+ }
 
-const _origClosePlayerV7 = typeof closePlayer === 'function' ? closePlayer : null;
-if (_origClosePlayerV7) {
- closePlayer = function() {
+
+function closePlayerStep3() {
  closeTermPopup();
  lastAutoPopupKey = '';
  lastShownTermKey = '';
  shownTermKeysInCourse = new Set();
- return _origClosePlayerV7.apply(this, arguments);
- };
-}
+ return closePlayerStep2.apply(this, arguments);
+ }
 
 // === V7.1: Subject Mode & Glossary Enhancements ===
 function startSubjectMode(dir) {
@@ -2762,7 +2801,7 @@ function getSkinProgress(s) {
  const left = Math.max(0, total - done);
  return { done, total, left, pct: Math.round((done / total) * 100) };
 }
-function isSkinUnlocked(s) {
+function isSkinUnlockedStep1(s) {
  if (!s || !s.unlockDir) return true;
  return getSkinProgress(s).left === 0;
 }
@@ -2788,19 +2827,16 @@ function markTermCaught(term) {
  }
 }
 
-const _origShowTermPopupV8 = typeof showTermPopup === 'function' ? showTermPopup : null;
-if (_origShowTermPopupV8) {
- showTermPopup = function(item, autoHideMs) {
+
+function showTermPopupStep2(item, autoHideMs) {
  if (item && !item.isFact && item.term) markTermCaught(item.term);
- return _origShowTermPopupV8.apply(this, arguments);
- };
-}
+ return showTermPopupStep1.apply(this, arguments);
+ }
 
 // Upgrade renderGlossary with "caught in lessons" counter & badge
-const _origRenderGlossaryV8 = typeof renderGlossary === 'function' ? renderGlossary : null;
-if (_origRenderGlossaryV8) {
- renderGlossary = function() {
- _origRenderGlossaryV8.apply(this, arguments);
+
+function renderGlossary() {
+ renderGlossaryStep1.apply(this, arguments);
  const totalList = Array.isArray(window.GLOSSARY) ? window.GLOSSARY : [];
  const validGlSet = new Set(totalList.map(g => String(g.term || '').trim().toLowerCase()));
  const caught = new Set(getCaughtTerms().filter(k => validGlSet.has(k)));
@@ -2824,8 +2860,7 @@ if (_origRenderGlossaryV8) {
  }
  });
  }
- };
-}
+ }
 
 // Upgrade Wardrobe to display 9 skins with lock progress & jump-to-branch button
 function selectV8PreviewSkinIdx(i) {
@@ -2839,7 +2874,7 @@ function jumpToSkinBranch(dir) {
  else switchTab('tree');
 }
 
-renderWardrobe = function() {
+function renderWardrobeStep2() {
  const sel = getV8Skin(state.previewSkin);
  const unlockedCount = V8_SKINS.filter(isSkinUnlocked).length;
  const selUnlocked = isSkinUnlocked(sel);
@@ -2882,9 +2917,9 @@ renderWardrobe = function() {
  applyBtn.textContent = 'Применить скин «' + sel.name + '»';
  applyBtn.classList.remove('equipped');
  }
-};
+}
 
-applySelectedSkin = function() {
+function applySelectedSkinStep2() {
  const sel = getV8Skin(state.previewSkin);
  if (!isSkinUnlocked(sel)) {
  const pr = getSkinProgress(sel);
@@ -2896,7 +2931,7 @@ applySelectedSkin = function() {
  applySkinToDOM();
  renderWardrobe();
  showToast('Надет скин «' + sel.name + '»');
-};
+}
 
 // Zeigarnik "До следующего скина" card on Home
 function renderNextSkinCard() {
@@ -2915,26 +2950,14 @@ function renderNextSkinCard() {
  card.classList.remove('hidden');
 }
 
-const _origRenderHomeV8 = typeof renderHome === 'function' ? renderHome : null;
-if (_origRenderHomeV8) {
- renderHome = function() {
- _origRenderHomeV8.apply(this, arguments);
+
+function renderHomeStep2() {
+ renderHomeStep1.apply(this, arguments);
  renderNextSkinCard();
- };
-}
+ }
 
 // === V10: Branch Boss Checks, Unlock Impact & SRS Weak-Topics Report ===
-function getBranchBossQuestions(dir) {
- const list = (COURSES || []).filter(c => c.dir === dir);
- const qs = [];
- list.forEach(c => {
- if (Array.isArray(c.quizzes) && c.quizzes.length) {
- const q = c.quizzes[c.quizzes.length - 1];
- qs.push(Object.assign({}, q, { _courseId: c.id, _dir: dir }));
- }
- });
- return qs;
-}
+
 function startBranchBossQuiz(dir) {
  const qs = getBranchBossQuestions(dir);
  if (!qs.length) return showToast('Нет вопросов для босс-проверки');
@@ -2962,10 +2985,9 @@ function getSrsWeakCourses() {
  return rows.slice(0, 5);
 }
 
-const _origOpenSkillNodeSheetV10 = typeof openSkillNodeSheet === 'function' ? openSkillNodeSheet : null;
-if (_origOpenSkillNodeSheetV10) {
- openSkillNodeSheet = function(i) {
- _origOpenSkillNodeSheetV10.apply(this, arguments);
+
+function openSkillNodeSheet(i) {
+ openSkillNodeSheetStep1.apply(this, arguments);
  const n = SKILL_NODES[i];
  const body = document.getElementById('sheet-body');
  if (!n || !body || body.querySelector('.v10-impact-banner')) return;
@@ -2976,13 +2998,11 @@ if (_origOpenSkillNodeSheetV10) {
  impact.style.cssText = 'margin:8px 0 12px;padding:9px 12px;border-radius:14px;background:var(--teal-soft);color:var(--teal-ink);font-size:0.75rem;font-weight:800;';
  impact.textContent = 'Эффект: открывает ' + unlocks.length + ' тем • длина маршрута: ' + pathLen + ' шаг.';
  body.prepend(impact);
- };
-}
+ }
 
-const _origRenderProfileV10 = typeof renderProfile === 'function' ? renderProfile : null;
-if (_origRenderProfileV10) {
- renderProfile = function() {
- _origRenderProfileV10.apply(this, arguments);
+
+function renderProfile() {
+ renderProfileStep1.apply(this, arguments);
  const host = document.getElementById('tab-profile');
  if (!host) return;
  let card = document.getElementById('srs-weak-card');
@@ -2999,14 +3019,12 @@ if (_origRenderProfileV10) {
  }
  card.innerHTML = '<div class="panel-title"><span>Слабые темы (SRS)</span><button type="button" class="section-link" onclick="startBlitzQuiz()">Блиц-повтор</button></div>' +
  weak.map(w => '<div class="friend-row" style="cursor:pointer;" onclick="openCourse(' + w.id + ')"><div><div style="font-size:0.84375rem;font-weight:800;">' + esc(w.title) + '</div><div style="font-size:0.6875rem;color:var(--muted);font-weight:700;">' + esc(w.dir) + '</div></div><span class="tiny-badge">' + w.wrong + ' ош.</span></div>').join('');
- };
-}
+ }
 
 // Add direct "В словарь" link inside term popup
-const _origShowTermPopupV10 = typeof showTermPopup === 'function' ? showTermPopup : null;
-if (_origShowTermPopupV10) {
- showTermPopup = function(item, autoHideMs) {
- const res = _origShowTermPopupV10.apply(this, arguments);
+
+function showTermPopup(item, autoHideMs) {
+ const res = showTermPopupStep2.apply(this, arguments);
  const popup = document.getElementById('vp-term-popup');
  if (popup && item) {
  let btn = popup.querySelector('.vp-term-dict-btn');
@@ -3032,8 +3050,7 @@ if (_origShowTermPopupV10) {
  }
  }
  return res;
- };
-}
+ }
 
 // === V9: Media Manifest Check & Offline Readiness ===
 (function initV9MediaManifest() {
@@ -3067,3 +3084,482 @@ function startBranchFocus(dir) {
   setTreeMode('list', true);
   showToast('Фокус на ветке: ' + ((DIR_META[dir] && DIR_META[dir].short) || dir));
 }
+
+/* === Дополнения (бывший extras.js) === */
+// Повторение дня, боссы направлений, марафон ветки из закрытых скинов, схемы и иконки тем
+const REVIEW_KEY = 'v246_review_day';
+const BOSS_KEY = 'v246_boss_wins';
+const BOSS_PASS = 0.8;
+
+let branchChain = null;
+let _openingFromChain = false;
+let _advancingChain = false;
+
+function getBossWins() {
+  const v = readStorageJSON(BOSS_KEY, []);
+  return Array.isArray(v) ? v.filter(d => typeof d === 'string') : [];
+}
+
+function getSkinByDir(dir) {
+  return (typeof V8_SKINS !== 'undefined' ? V8_SKINS : []).find(s => s.unlockDir === dir) || null;
+}
+
+// Упорядочивает все темы ветки строго по зависимостям (от базовых к продвинутым)
+function getOrderedBranchCourses(dir) {
+  const list = (COURSES || []).filter(c => c.dir === dir);
+  const byNode = new Map(list.map(c => [c.nodeId, c]));
+  const visited = new Set();
+  const ordered = [];
+  function visit(c) {
+    if (!c || visited.has(c.id)) return;
+    visited.add(c.id);
+    (c.requires || []).forEach(req => {
+      const dep = byNode.get(req);
+      if (dep) visit(dep);
+    });
+    ordered.push(c);
+  }
+  list.slice().sort((a, b) => (a.tier || 0) - (b.tier || 0)).forEach(visit);
+  return ordered;
+}
+
+function getOrderedCourseSubset(list) {
+  const byNode = new Map(list.map(c => [c.nodeId, c]));
+  const visited = new Set();
+  const ordered = [];
+  function visit(c) {
+    if (!c || visited.has(c.id)) return;
+    visited.add(c.id);
+    (c.requires || []).forEach(req => {
+      const dep = byNode.get(req);
+      if (dep) visit(dep);
+    });
+    ordered.push(c);
+  }
+  list.slice().sort((a, b) => (a.tier || 0) - (b.tier || 0)).forEach(visit);
+  return ordered;
+}
+
+function getRemainingBranchCourses(dir) {
+  return getOrderedBranchCourses(dir).filter(c => !(state.completed || []).includes(c.id));
+}
+
+function getActiveChainRemaining() {
+  if (!branchChain) return [];
+  if (branchChain.type === 'module' && Array.isArray(branchChain.courseIds)) {
+    const idSet = new Set(branchChain.courseIds);
+    return getOrderedCourseSubset((COURSES || []).filter(c => idSet.has(c.id)))
+      .filter(c => !(state.completed || []).includes(c.id));
+  }
+  return getRemainingBranchCourses(branchChain.dir);
+}
+
+function openBranchChainCourse(course, label, totalAll) {
+  if (!course) return;
+  const doneNow = totalAll - getActiveChainRemaining().length;
+  const stepNum = Math.min(totalAll, doneNow + 1);
+  _openingFromChain = true;
+  try {
+    openCourse(course.id);
+  } finally {
+    _openingFromChain = false;
+  }
+  const pill = document.getElementById('vp-dir-pill');
+  if (pill) {
+    pill.textContent = label + ' • ' + stepNum + '/' + totalAll;
+  }
+}
+
+function startBranchChain(dir, skinId) {
+  if (!dir || !CORE_DIRS.includes(dir)) return;
+  const allBranch = getOrderedBranchCourses(dir);
+  const remaining = allBranch.filter(c => !(state.completed || []).includes(c.id));
+  const skin = getSkinByDir(dir);
+  if (!remaining.length) {
+    if (skin && isSkinUnlocked(skin)) {
+      equipUnlockedChainSkin(skin.id);
+    } else {
+      showToast('Все темы ветки уже пройдены!');
+      renderWardrobe();
+    }
+    return;
+  }
+  const shortDir = (DIR_META[dir] && DIR_META[dir].short) || dir;
+  branchChain = {
+    type: 'branch',
+    dir: dir,
+    label: shortDir,
+    skinId: skinId || (skin && skin.id) || '',
+    totalAll: allBranch.length
+  };
+  openBranchChainCourse(remaining[0], branchChain.label, allBranch.length);
+  showToast('Марафон ветки: осталось ' + remaining.length + ' тем');
+}
+
+function startModuleChain(modId) {
+  const mod = (typeof MODULE_MAP !== 'undefined' && MODULE_MAP[modId]) || null;
+  if (!mod) return;
+  const rawList = mod.nodes.map(nid => {
+    const nd = getNode(nid);
+    return nd ? COURSES.find(c => c.id === nd.courseId) : null;
+  }).filter(Boolean);
+  const ordered = getOrderedCourseSubset(rawList);
+  const remaining = ordered.filter(c => !(state.completed || []).includes(c.id));
+  if (!remaining.length) {
+    showToast('Все темы модуля «' + mod.title + '» уже пройдены!');
+    return;
+  }
+  branchChain = {
+    type: 'module',
+    modId: mod.id,
+    dir: mod.dir,
+    label: mod.title,
+    courseIds: ordered.map(c => c.id),
+    totalAll: ordered.length
+  };
+  openBranchChainCourse(remaining[0], branchChain.label, ordered.length);
+  showToast('Модуль «' + mod.title + '»: осталось ' + remaining.length + ' тем');
+}
+
+function continueBranchChain(skipCourseId) {
+  if (!branchChain) { closePlayer(); return; }
+  const remaining = getActiveChainRemaining();
+  let nextCourse = remaining[0];
+  if (skipCourseId != null && remaining.length > 1 && nextCourse && nextCourse.id === skipCourseId) {
+    nextCourse = remaining.find(c => c.id !== skipCourseId) || remaining[0];
+  }
+  if (!nextCourse) {
+    const isMod = branchChain.type === 'module';
+    const skin = getSkinByDir(branchChain.dir);
+    branchChain = null;
+    if (!isMod && skin && isSkinUnlocked(skin)) equipUnlockedChainSkin(skin.id);
+    else closePlayer();
+    return;
+  }
+  _advancingChain = true;
+  try {
+    openBranchChainCourse(nextCourse, branchChain.label, branchChain.totalAll);
+  } finally {
+    _advancingChain = false;
+  }
+}
+
+function retryChainCourseQuiz(courseId) {
+  _openingFromChain = true;
+  try {
+    openCourseQuizDirect(courseId);
+  } finally {
+    _openingFromChain = false;
+  }
+}
+
+function equipUnlockedChainSkin(skinId) {
+  branchChain = null;
+  const target = (typeof getV8Skin === 'function') ? getV8Skin(skinId) : null;
+  if (target && isSkinUnlocked(target)) {
+    state.skin = target.id;
+    state.previewSkin = target.id;
+    saveState();
+    applySkinToDOM();
+    closePlayer();
+    switchTab('profile');
+    showToast('Надет скин «' + target.name + '»!');
+    return;
+  }
+  closePlayer();
+  switchTab('profile');
+}
+
+// сначала темы с ошибками, затем пройденные
+function getReviewQuestions() {
+  const srs = getSrsMap();
+  const score = c => { const s = srs[String(c.id)]; return s ? (s.wrong || 0) * 2 - (s.right || 0) * 0.5 : 0; };
+  const pool = COURSES
+    .filter(c => (score(c) > 0 || state.completed.includes(c.id)) && c.quizzes && c.quizzes.length)
+    .map(c => ({ c, key: score(c) + Math.random() }))
+    .sort((a, b) => b.key - a.key)
+    .slice(0, 5);
+  const out = [];
+  for (let round = 0; out.length < 5 && round < 5; round++) {
+    pool.forEach(({ c }) => {
+      const q = c.quizzes[(new Date().getDate() + round) % c.quizzes.length];
+      if (out.length < 5 && !out.some(x => x.q === q.q)) out.push(Object.assign({ _courseId: c.id }, q));
+    });
+  }
+  return out;
+}
+
+function startDailyReview() {
+  const qs = getReviewQuestions();
+  if (!qs.length) return showToast('Сначала пройди хотя бы один урок');
+  branchChain = null;
+  document.getElementById('vp-dir-pill').textContent = 'Повторение дня';
+  document.getElementById('vp-bm-btn').classList.add('hidden');
+  document.getElementById('vp-segs').innerHTML = '';
+  document.getElementById('player-overlay').classList.remove('hidden');
+  applySkinToDOM();
+  launchQuiz(qs, { type: 'review', title: 'Повторение дня' });
+}
+
+// по 2 вопроса с КАЖДОЙ темы ветки (все 15–17 тем направления, перемешанный пул)
+function getBranchBossQuestions(dir) {
+  const pool = COURSES.filter(c => c.dir === dir).flatMap(c =>
+    (c.quizzes || []).map(q => ({ q, key: Math.random() })).sort((a, b) => a.key - b.key).slice(0, 2)
+      .map(x => Object.assign({ _courseId: c.id, _dir: dir }, x.q)));
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  return pool;
+}
+
+function renderDailyCards() {
+  const anchor = document.getElementById('home-next-skin-card');
+  if (!anchor) return;
+  let host = document.getElementById('daily-cards');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'daily-cards';
+    anchor.before(host);
+  }
+  const done = readStorage(REVIEW_KEY, '') === todayKey();
+  const ready = getReviewQuestions().length > 0;
+  host.innerHTML =
+    '<div class="panel-card"><div class="panel-title"><span>Повторение дня</span></div>' +
+    '<p class="daily-note">' + (done ? 'Сегодня уже повторил. Возвращайся завтра.' : ready ? 'Вопросы по темам, где были ошибки, и по пройденным.' : 'Откроется после первого урока или квиза.') + '</p>' +
+    '<button type="button" class="btn-primary" style="width:100%" onclick="startDailyReview()"' + (ready ? '' : ' disabled') + '>' + (done ? 'Повторить ещё раз' : 'Повторить') + '</button></div>';
+  renderBossCard();
+}
+
+
+function renderHome() { renderHomeStep2.apply(this, arguments); renderDailyCards(); }
+
+
+function renderQuizzesTab() {
+    renderQuizzesTabStep1.apply(this, arguments);
+    renderBossCard();
+    scheduleApplyTopicIcons();
+  }
+
+
+function isSkinUnlocked(s) { return isSkinUnlockedStep1(s) || getBossWins().includes(s && s.unlockDir); }
+
+// Гардероб: для закрытого скина даём запуск прохождения ветки подряд + ручной выбор + босс
+
+function renderWardrobe() {
+  renderWardrobeStep2.apply(this, arguments);
+  const sel = getV8Skin(state.previewSkin);
+  const selUnlocked = isSkinUnlocked(sel);
+  const selProg = getSkinProgress(sel);
+  const applyBtn = document.getElementById('apply-skin-btn');
+  if (!applyBtn) return;
+
+  let actions = document.getElementById('skin-quest-actions');
+  if (!actions) {
+    actions = document.createElement('div');
+    actions.id = 'skin-quest-actions';
+    actions.className = 'skin-quest-actions hidden';
+    applyBtn.after(actions);
+  }
+
+  if (!selUnlocked && sel && sel.unlockDir) {
+    applyBtn.textContent = 'Пройти ветку подряд (осталось ' + selProg.left + ' тем)';
+    applyBtn.classList.remove('equipped');
+    applyBtn.style.marginBottom = '10px';
+    actions.classList.remove('hidden');
+    const dirIdx = CORE_DIRS.indexOf(sel.unlockDir);
+    actions.innerHTML =
+      '<button type="button" class="btn-secondary skin-quest-sub" onclick="startBranchFocus(CORE_DIRS[' + dirIdx + '])">Выбрать тему</button>' +
+      '<button type="button" class="btn-secondary skin-quest-sub" onclick="startBranchBossQuiz(CORE_DIRS[' + dirIdx + '])">Босс (' + selProg.total + ' тем • 80%)</button>';
+  } else {
+    applyBtn.style.marginBottom = '18px';
+    actions.classList.add('hidden');
+    actions.innerHTML = '';
+  }
+}
+
+
+function applySelectedSkin() {
+  const sel = getV8Skin(state.previewSkin);
+  if (sel && !isSkinUnlocked(sel) && sel.unlockDir) {
+    startBranchChain(sel.unlockDir, sel.id);
+    return;
+  }
+  applySelectedSkinStep2.apply(this, arguments);
+}
+
+// Отслеживаем ручной запуск урока / закрытие плеера, чтобы цепочка не залипала
+
+function startPlayer() {
+    if (!_openingFromChain) branchChain = null;
+    return startPlayerStep1.apply(this, arguments);
+  }
+
+
+function closePlayer() {
+    if (!_advancingChain) branchChain = null;
+    return closePlayerStep3.apply(this, arguments);
+  }
+
+
+function renderQuizStep() {
+  renderQuizStepStep2.apply(this, arguments);
+  const ctx = vp.quizContext || {};
+  if (vp.quizIdx < vp.quizList.length) return;
+  const host = document.getElementById('vp-quiz');
+  if (!host) return;
+
+  let note = '';
+  if (ctx.type === 'review') writeStorage(REVIEW_KEY, todayKey());
+
+  if (ctx.type === 'boss') {
+    const needed = Math.ceil(vp.quizList.length * BOSS_PASS);
+    const passed = vp.quizScore >= needed;
+    const wins = getBossWins();
+    if (passed && !wins.includes(ctx.dir)) writeStorage(BOSS_KEY, JSON.stringify(wins.concat(ctx.dir)));
+    const skin = getSkinByDir(ctx.dir);
+    note = passed
+      ? ('Босс побеждён!' + (skin ? ' Скин «' + skin.name + '» открыт.' : ' Скин направления открыт.'))
+      : ('Для победы нужно ' + needed + ' верных. Можно попробовать снова.');
+    if (passed && skin) {
+      const btnRow = host.querySelector('.quiz-summary-btn-row');
+      if (btnRow) {
+        btnRow.insertAdjacentHTML(
+          'afterbegin',
+          '<button class="btn-primary" style="flex:1;min-width:170px;" type="button" onclick="equipUnlockedChainSkin(\'' + skin.id + '\')">Надеть «' + esc(skin.name) + '»</button>'
+        );
+      }
+    }
+  }
+
+  if (ctx.type === 'course' && branchChain && branchChain.dir === ctx.dir) {
+    const remaining = getActiveChainRemaining();
+    const isMod = branchChain.type === 'module';
+    const skin = getSkinByDir(branchChain.dir);
+    const btnRow = host.querySelector('.quiz-summary-btn-row');
+    const chainTitle = branchChain.label || ((DIR_META[branchChain.dir] && DIR_META[branchChain.dir].short) || branchChain.dir);
+
+    if (remaining.length === 0) {
+      const skinUnlockedNow = !!(skin && isSkinUnlocked(skin));
+      note = isMod
+        ? ('Модуль «' + chainTitle + '» полностью пройден!' + (skinUnlockedNow ? ' Ветка закрыта — скин «' + skin.name + '» открыт!' : ''))
+        : ('Ветка «' + chainTitle + '» полностью пройдена!' + (skin ? ' Скин «' + skin.name + '» разблокирован.' : ''));
+      if (btnRow) {
+        btnRow.innerHTML = (skinUnlockedNow && skin
+          ? '<button class="btn-primary" style="flex:1;min-width:170px;" type="button" onclick="equipUnlockedChainSkin(\'' + skin.id + '\')">Надеть «' + esc(skin.name) + '»</button>'
+          : '<button class="btn-primary" style="flex:1;min-width:160px;" type="button" onclick="closePlayer()">К дереву →</button>') +
+          '<button class="btn-secondary" type="button" onclick="closePlayer()">Готово</button>';
+      }
+    } else if ((state.completed || []).includes(ctx.id)) {
+      const nextCourse = remaining[0];
+      const doneNow = branchChain.totalAll - remaining.length;
+      note = (isMod ? 'Модуль' : 'Марафон') + ' «' + chainTitle + '»: ' + doneNow + ' из ' + branchChain.totalAll + ' пройдено. Дальше — «' + nextCourse.title + '».';
+      if (btnRow) {
+        btnRow.innerHTML =
+          '<button class="btn-primary" style="flex:1;min-width:170px;" type="button" onclick="continueBranchChain()">Следующая: ' + esc(nextCourse.short) + ' →</button>' +
+          '<button class="btn-secondary" type="button" onclick="closePlayer()">Пауза</button>';
+      }
+    } else {
+      const nextOther = remaining.find(c => c.id !== ctx.id);
+      note = 'Для зачёта темы нужно 5 из 5. Осталось в «' + chainTitle + '»: ' + remaining.length + '.';
+      if (btnRow) {
+        btnRow.innerHTML =
+          '<button class="btn-primary" style="flex:1;min-width:155px;" type="button" onclick="retryChainCourseQuiz(' + ctx.id + ')">Пройти квиз заново</button>' +
+          (nextOther ? '<button class="btn-secondary" type="button" onclick="continueBranchChain(' + ctx.id + ')">Дальше: ' + esc(nextOther.short) + ' →</button>' : '') +
+          '<button class="btn-secondary" type="button" onclick="closePlayer()">Пауза</button>';
+      }
+    }
+  }
+
+  if (ctx.type === 'blitz' && vp.quizScore < 3) note = 'XP за блиц начисляется от 3 верных ответов.';
+  if (note) host.insertAdjacentHTML('afterbegin', '<p class="daily-note chain-banner" style="text-align:center">' + esc(note) + '</p>');
+  renderDailyCards();
+}
+
+
+function handleResetProgress() {
+  const confirmed = state.resetArmed;
+  if (confirmed) {
+    branchChain = null;
+    writeStorage(BOSS_KEY, '[]');
+    writeStorage(REVIEW_KEY, '');
+  }
+  handleResetProgressStep1.apply(this, arguments);
+}
+
+renderHome();
+
+// Иконки отдельных тем (работают и в списке уроков, и во вкладке Квизы, с мягким debounce)
+const TOPIC_ICONS = {"212": 11, "904": 12, "910": 13, "906": 14, "909": 15, "911": 16, "914": 17, "711": 18, "10": 19, "26": 20, "917": 21, "603": 22, "602": 23, "503": 24, "903": 26, "803": 27, "804": 28, "918": 28, "806": 29, "604": 30};
+function applyTopicIcons() {
+  document.querySelectorAll('[onclick*="openCourse("] img.dir-icon-img, [onclick*="openCourseQuizDirect("] img.dir-icon-img').forEach(img => {
+    const host = img.closest('[onclick*="openCourse("], [onclick*="openCourseQuizDirect("]');
+    if (!host) return;
+    const oc = host.getAttribute('onclick') || '';
+    const m = oc.match(/openCourse(?:QuizDirect)?\((\d+)/);
+    const id = m ? Number(m[1]) : NaN;
+    const src = './assets/icons/t' + TOPIC_ICONS[id] + '.webp';
+    if (TOPIC_ICONS[id] && img.getAttribute('src') !== src) img.setAttribute('src', src);
+  });
+}
+let _iconRaf = 0;
+function scheduleApplyTopicIcons() {
+  if (_iconRaf) return;
+  _iconRaf = requestAnimationFrame(() => {
+    _iconRaf = 0;
+    applyTopicIcons();
+  });
+}
+new MutationObserver(scheduleApplyTopicIcons).observe(document.body, { childList: true, subtree: true });
+
+// Схемы к первым сценам пространственных тем
+const line = d => '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
+const label = (x, y, t) => '<text x="' + x + '" y="' + y + '" font-size="14" fill="currentColor" text-anchor="middle">' + t + '</text>';
+const DIAGRAMS = {
+  7: line('M20 100H260M30 110V10') + line('M40 95Q140 90 230 15') + line('M90 93L220 38') + label(215, 75, 'касательная') + label(90, 40, 'f(x)'),
+  208: line('M20 60H100M180 60H260M100 30V90L170 60ZM180 30V90') + label(55, 45, 'анод') + label(225, 45, 'катод') + label(140, 112, 'ток →'),
+  403: line('M20 30Q80 130 140 60T260 90') + line('M20 90Q80 -10 140 60T260 30') + line('M50 45V75M90 48V74M190 46V76M230 47V73') + label(140, 112, 'A–T   G–C'),
+  211: line('M20 60H260M140 10V110') + line('M40 25H140L250 95') + line('M40 25L250 95') + label(195, 50, 'F') + label(140, 118, 'линза'),
+  202: line('M20 60Q50 0 80 60T140 60T200 60T260 60') + line('M50 14H170') + label(110, 12, 'длина волны λ'),
+  4: line('M140 60V10M140 60L97 85M140 60L183 85') + label(160, 20, 'A') + label(195, 98, 'B') + label(85, 98, 'C') + label(140, 115, '120°')
+};
+function addDiagram() {
+  const host = document.getElementById('vp-scene-vis');
+  const art = vp.course && vp.sceneIdx === 0 && DIAGRAMS[vp.course.id];
+  if (art && !host.querySelector('.topic-diagram')) host.insertAdjacentHTML('beforeend', '<svg class="topic-diagram" viewBox="0 0 280 122" role="img" aria-label="Схема к теме">' + art + '</svg>');
+}
+new MutationObserver(addDiagram).observe(document.getElementById('vp-scene-vis'), { childList: true });
+applyTopicIcons();
+
+// Боссы направлений — сразу под блоком «Блиц» вверху вкладки «Квизы»
+function renderBossCard() {
+  const view = document.querySelector('[data-view="quizzes"], #view-quizzes, #tab-quizzes');
+  if (!view) return;
+  let host = document.getElementById('boss-card');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'boss-card';
+    const hero = view.querySelector('.hero-wrap');
+    if (hero) hero.after(host);
+    else view.prepend(host);
+  }
+  const wins = getBossWins();
+  host.innerHTML =
+    '<div class="panel-card"><div class="panel-title"><span>Боссы направлений</span><span>' + wins.length + '/' + CORE_DIRS.length + '</span></div>' +
+    '<p class="daily-note">Испытание по всем темам ветки (по 2 вопроса с каждой темы). Ответь верно на 80% и получи скин направления.</p><div class="boss-grid">' +
+    CORE_DIRS.map((d, i) => {
+      const cnt = (COURSES || []).filter(c => c.dir === d).length;
+      return '<button type="button" class="boss-btn' + (wins.includes(d) ? ' won' : '') + '" onclick="startBranchBossQuiz(CORE_DIRS[' + i + '])">' + (wins.includes(d) ? '✓ ' : '') + esc((DIR_META[d] && DIR_META[d].short) || d) + ' <span style="opacity:.68;font-weight:700;">(' + cnt + ')</span></button>';
+    }).join('') +
+    '</div></div>';
+}
+renderBossCard();
+
+// термин в уроке: сначала метка, по нажатию подробности
+document.addEventListener('click', ev => {
+  const pop = ev.target.closest('.vp-term-popup');
+  if (pop && !ev.target.closest('button')) pop.classList.toggle('open');
+});
+
+// Запуск приложения
+bootstrapMobileApp();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'git-skill-tree-v37-20261227';
+const CACHE_NAME = 'git-skill-tree-v39-20261228';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,6 @@ const CORE_ASSETS = [
   './src/glossary.js',
   './src/data.js',
   './src/app.js',
-  './src/extras.js',
   './manifest.webmanifest',
   './assets/app/icon-180.png',
   './assets/app/icon-192.png',

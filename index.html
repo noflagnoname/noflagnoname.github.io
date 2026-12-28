@@ -228,7 +228,8 @@
  <span>Друзья (<span id="friends-count">0</span>)</span>
  <button class="btn-secondary" type="button" style="padding:5px 10px;font-size:0.71875rem;" onclick="copyInvite()">Пригласить</button>
  </h3>
- <form class="inline-form" onsubmit="addFriendSubmit(event)">
+ <div id="friend-self"></div>
+          <form class="inline-form" onsubmit="addFriendSubmit(event)">
  <input id="friend-input" type="text" placeholder="Ник друга..." maxlength="28" />
  <button class="btn-secondary" type="submit">Добавить</button>
  </form>
@@ -245,7 +246,7 @@
  </div>
 
  <div class="panel-card" style="display:flex;flex-direction:column;gap:9px;">
- <h3 class="panel-title" style="margin:0;"><span>Настройки</span><span style="font-family:var(--font-mono);font-size:0.6875rem;color:var(--muted);">ver.246 • V13 SciPop</span></h3>
+ <h3 class="panel-title" style="margin:0;"><span>Настройки</span></h3>
  <button class="btn-secondary" type="button" style="width:100%;" onclick="openVoiceSettingsGlobal()">Настроить озвучку (MP3 / голос)</button>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
  <button class="btn-secondary" type="button" onclick="exportProgressJSON()">Экспорт JSON</button>
@@ -396,7 +397,6 @@
  <script src="./src/glossary.js"></script>
  <script src="./src/data.js"></script>
  <script src="./src/app.js"></script>
-<script src="./src/extras.js"></script>
  <script>
  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
  window.addEventListener('load', function() {
