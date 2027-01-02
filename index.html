@@ -66,6 +66,11 @@
  <button id="home-path-action" class="section-link" type="button" onclick="switchTab('tree')">Дерево →</button>
  </div>
  <div id="home-goal-chips" class="goal-pill-row"></div>
+ <div class="path-filter-bar">
+ <span id="home-path-meta" style="font-size:0.75rem;font-weight:800;color:var(--muted);"></span>
+ <button id="hide-done-btn" class="mini-toggle" type="button" onclick="toggleHideDone()">Скрыть пройденные</button>
+ </div>
+ <div id="track-map" class="track-map"></div>
  <div id="home-next-skin-card" class="next-skin-card hidden" onclick="switchTab('profile')">
  <div class="nsc-left">
  <div class="nsc-kicker">Награда за ветку</div>
@@ -75,11 +80,6 @@
  </div>
  <div id="nsc-badge" class="nsc-badge">→</div>
  </div>
- <div class="path-filter-bar">
- <span id="home-path-meta" style="font-size:0.75rem;font-weight:800;color:var(--muted);"></span>
- <button id="hide-done-btn" class="mini-toggle" type="button" onclick="toggleHideDone()">Скрыть пройденные</button>
- </div>
- <div id="track-map" class="track-map"></div>
 
  <div class="section-head">
  <h2 class="section-title">Свежие выпуски</h2>

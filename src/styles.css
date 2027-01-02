@@ -1981,4 +1981,11 @@ body.dark-theme #glossary-list .glossary-card.open { background: rgba(74, 212, 1
 #welcome-ov .w-play[hidden] { display: none; }
 /* Дерево издалека: только крупные названия направлений */
 .far .module-pod-title { display: none; }
-.far .sector-label, .far.grouped-mode .sector-label { font-size: 30px; }
+.far.grouped-mode .sector-label { font-size: 30px; }
+#player-overlay .vp-play-main { background: var(--branch, #249B8B); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.sil { filter: grayscale(1) brightness(.4) opacity(.55); }
+.skin-thumb img.sil, #wp-stage-inner img.sil { max-width: 100%; max-height: 100%; }
+.boss-btn { display: flex; align-items: center; gap: 8px; text-align: left; border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, var(--bg-card)); }
+.boss-btn.won { border-color: var(--c); background: color-mix(in srgb, var(--c) 30%, var(--bg-card)); color: var(--ink); }
+.boss-btn img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+#home-next-skin-card { margin-top: 16px; }

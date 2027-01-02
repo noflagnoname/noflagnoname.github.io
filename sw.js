@@ -1,5 +1,5 @@
 self.addEventListener('fetch', e => { if (e.request.url.endsWith('.mp4')) e.stopImmediatePropagation(); });
-const CACHE_NAME = 'git-skill-tree-v23-20261228';
+const CACHE_NAME = 'git-skill-tree-v27-20261228';
 const CORE_ASSETS = [
   './src/welcome.js',
   './',

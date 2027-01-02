@@ -24,12 +24,14 @@ function paintBranch(el, dir) {
   const m = DIR_META[dir];
   if (!el || !m) return;
   el.style.setProperty('--teal', m.nodeDark);
+  el.style.setProperty('--branch', m.nodeDark);
   el.style.setProperty('--teal-dark', m.nodeDark);
   el.style.setProperty('--teal-soft', m.nodeBg + '26');
 }
 function applyBranchTheme() {
+  tidyHome();
   const goal = state.goalId || 'bridge_ml';
-  const n = collectPathIds(goal).map(getNode).find(x => x && !isNodeDone(x)) || getNode(goal);
+  const n = collectPathIds(goal).map(getNode).find(x => x && x.type !== 'intro' && !isNodeDone(x)) || getNode(goal);
   if (!n) return;
   const dir = n.dir || (COURSES.find(c => c.nodeId === n.id) || {}).dir;
   paintBranch(document.getElementById('tab-home'), dir);
@@ -45,3 +47,30 @@ document.addEventListener('DOMContentLoaded', () => {
     paintBranch(document.getElementById('player-overlay'), dir);
   }).observe(pill, { childList: true, characterData: true, subtree: true });
 });
+
+function nextStepDir() {
+  const goal = state.goalId || 'bridge_ml';
+  const n = collectPathIds(goal).map(getNode).find(x => x && x.type !== 'intro' && !isNodeDone(x)) || getNode(goal);
+  return n && (n.dir || (COURSES.find(c => c.nodeId === n.id) || {}).dir);
+}
+// «Повторение дня» не показываем, пока повторять нечего
+function tidyHome() {
+  const el = document.getElementById('daily-cards')?.firstElementChild;
+  if (el) el.style.display = getReviewQuestions().length || readStorage(REVIEW_KEY, '') === todayKey() ? '' : 'none';
+}
+// Дерево открывается на ближайших шагах цели
+function fitGoalPath() {
+  fitRadialView();
+  if (state.treeGrouped) return;
+  const r = document.getElementById('radial-viewport').getBoundingClientRect();
+  const p = collectPathIds(state.goalId || 'bridge_ml').map(getNode).filter(n => n && !isNodeDone(n)).slice(0, 4);
+  if (!r.width || !p.length) return;
+  const xs = p.map(n => n.x), ys = p.map(n => n.y);
+  const mid = a => (Math.min(...a) + Math.max(...a)) / 2, size = a => Math.max(...a) - Math.min(...a) + 140;
+  const fit = Math.min(r.width / size(xs), r.height / size(ys));
+  const s = Math.max(0.75, Math.min(1.1, fit));
+  radialView.scale = s;
+  radialView.tx = r.width / 2 - ((fit >= 0.75 ? mid(xs) : xs[0]) + RADIAL_VIEW_PAD) * s;
+  radialView.ty = r.height / 2 - ((fit >= 0.75 ? mid(ys) : ys[0]) + RADIAL_VIEW_PAD) * s;
+  applyRadialTransform();
+}

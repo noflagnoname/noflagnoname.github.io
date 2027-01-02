@@ -27,8 +27,8 @@
  };
 
  const BRIDGE_ANGLES = {
- 'bridge_ml': -115.7143,
- 'bridge_data': -115.7143,
+ 'bridge_ml': -121,
+ 'bridge_data': -110,
  'bridge_mp': -64.2857,
  'bridge_energy': -12.8571,
  'bridge_biotech': 38.5714,
@@ -120,11 +120,11 @@
  const n = group.length;
  const spread = tier === 5
  ? (n === 1 ? 0 : (n === 2 ? 18 : 24))
- : (n === 1 ? 0 : (n === 2 ? 24 : (n === 3 ? 34 : (n === 4 ? 38 : (n === 5 ? 40 : 42)))));
+ : (n === 1 ? 0 : (n === 2 ? 24 : (n === 3 ? 34 : (n === 4 ? 38 : (n === 5 ? 40 : 44)))));
  group.forEach((c, idx) => {
  const offset = n === 1 ? 0 : (-spread / 2 + (spread / (n - 1)) * idx);
  const rad = (baseAngle + offset) * Math.PI / 180;
- const r = TIER_RADII[tier] + (n >= 4 ? (idx % 2 === 0 ? -18 : 18) : 0);
+ const r = TIER_RADII[tier] + 0;
  const rx = RADIAL_CX + Math.cos(rad) * r;
  const ry = RADIAL_CY + Math.sin(rad) * r;
  const gp = NODE_GROUPED_POS[c.nodeId] || { x: rx, y: ry };
@@ -144,7 +144,7 @@
  allJunctions.filter(c => BRIDGE_ANGLES[c.nodeId] != null).forEach(c => {
  const ang = BRIDGE_ANGLES[c.nodeId];
  const rad = ang * Math.PI / 180;
- const rClassic = BRIDGE_RADII_CLASSIC[c.nodeId] || 560;
+ const rClassic = TIER_RADII[5];
  const rGrouped = BRIDGE_RADII_GROUPED[c.nodeId] || 730;
  const rx = RADIAL_CX + Math.cos(rad) * rClassic;
  const ry = RADIAL_CY + Math.sin(rad) * rClassic;
@@ -161,7 +161,7 @@
  const outerJunctions = allJunctions.filter(c => BRIDGE_ANGLES[c.nodeId] == null);
  outerJunctions.forEach((c, idx) => {
  const ang = (-90 + (idx + 0.5) * 360 / Math.max(1, outerJunctions.length)) * Math.PI / 180;
- const rClassic = (idx % 2 === 0) ? 636 : 670;
+ const rClassic = 660;
  const rGrouped = (idx % 2 === 0) ? 842 : 888;
  const rx = RADIAL_CX + Math.cos(ang) * rClassic;
  const ry = RADIAL_CY + Math.sin(ang) * rClassic;
@@ -298,7 +298,7 @@
  tab: 'home',
  treeMode: 'graph',
  activeSector: '',
- treeGrouped: readStorage('v249_tree_grouped', '1') !== '0',
+ treeGrouped: readStorage('v24_tree_grouped', '0') === '1',
  treeCleanEdges: readStorage('v249_tree_clean_edges', '1') !== '0',
  treeShowAllJunctions: readStorage('v251_tree_show_all_junctions', readStorage('v249_tree_show_combos', '0')) === '1',
  treeShowMegas: readStorage('v250_tree_show_megas', '0') === '1',
@@ -404,7 +404,7 @@
  if (tab === 'home') renderHome();
  if (tab === 'tree') {
  setTreeMode(state.treeMode, true);
- if (state.treeMode === 'graph') requestAnimationFrame(fitRadialView);
+ if (state.treeMode === 'graph') requestAnimationFrame(window.fitGoalPath || fitRadialView);
  }
  if (tab === 'quizzes') renderQuizzesTab();
  if (tab === 'glossary') renderGlossary();
@@ -421,7 +421,7 @@
  if (state.treeMode === 'graph') {
  renderSectorStrip();
  renderRadialTree();
- if (!skipFit) requestAnimationFrame(fitRadialView);
+ if (!skipFit) requestAnimationFrame(window.fitGoalPath || fitRadialView);
  } else {
  renderFilters();
  renderCourses();
@@ -639,14 +639,14 @@
  state.treeShowMegas = !state.treeShowMegas;
  writeStorage('v250_tree_show_megas', state.treeShowMegas ? '1' : '0');
  renderRadialTree();
- requestAnimationFrame(fitRadialView);
+ requestAnimationFrame(window.fitGoalPath || fitRadialView);
  showToast(state.treeShowMegas ? 'Корона мега-целей (8) открыта' : 'Мега-цели скрыты на карте');
  }
  function toggleTreeGrouped() {
  state.treeGrouped = !state.treeGrouped;
- writeStorage('v249_tree_grouped', state.treeGrouped ? '1' : '0');
+ writeStorage('v24_tree_grouped', state.treeGrouped ? '1' : '0');
  renderRadialTree();
- requestAnimationFrame(fitRadialView);
+ requestAnimationFrame(window.fitGoalPath || fitRadialView);
  showToast(state.treeGrouped ? 'Режим: смысловые островки' : 'Режим: классические кольца');
  }
  function toggleTreeCleanEdges() {
@@ -659,7 +659,7 @@
  state.treeShowAllJunctions = !state.treeShowAllJunctions;
  writeStorage('v251_tree_show_all_junctions', state.treeShowAllJunctions ? '1' : '0');
  renderRadialTree();
- requestAnimationFrame(fitRadialView);
+ requestAnimationFrame(window.fitGoalPath || fitRadialView);
  showToast(state.treeShowAllJunctions ? 'Показаны все 34 темы на стыке' : 'Показаны 8 ключевых тем на стыке');
  }
 
@@ -2889,7 +2889,7 @@ function renderWardrobeStep2() {
  document.getElementById('wp-pill').textContent = selUnlocked ? (state.skin === sel.id ? 'Активен' : 'Открыт') : '🔒';
  document.getElementById('wp-stage-inner').innerHTML = selUnlocked
  ? '<img src="' + getV8SkinAsset(sel.id).full + '" alt="' + esc(sel.name) + '" draggable="false" />'
- : '<div class="skin-locked-box" aria-label="Скин закрыт"><span>🔒</span><small>Закрой ветку</small></div>';
+ : '<img class="sil" src="' + getV8SkinAsset(sel.id).full + '" alt="Скин закрыт" />';
 
  document.getElementById('skins-grid').innerHTML = V8_SKINS.map((s, i) => {
  const isSel = s.id === state.previewSkin;
@@ -2900,7 +2900,7 @@ function renderWardrobeStep2() {
  const badgeTxt = isEq ? 'Выбран' : (un ? 'Открыт' : ('🔒 ' + pr.done + '/' + pr.total));
  return (
  '<button class="skin-card ' + (isSel ? 'selected ' : '') + (un ? '' : 'locked') + '" type="button" onclick="selectV8PreviewSkinIdx(' + i + ')">' +
- '<div class="skin-thumb">' + (un ? '<img src="' + getV8SkinAsset(s.id).avatar + '" alt="' + esc(s.name) + '" draggable="false" />' : '<div class="skin-locked-thumb" aria-hidden="true">🔒</div>') + '</div>' +
+ '<div class="skin-thumb">' + (un ? '<img src="' + getV8SkinAsset(s.id).avatar + '" alt="' + esc(s.name) + '" draggable="false" />' : '<img class="sil" src="' + getV8SkinAsset(s.id).avatar + '" alt="" />') + '</div>' +
  '<div class="skin-name">' + esc(s.name) + '</div>' +
  '<div class="skin-status-row"><span class="skin-badge ' + badgeCls + '">' + badgeTxt + '</span></div>' +
  '</button>'
@@ -2944,7 +2944,7 @@ function renderNextSkinCard() {
  return;
  }
  locked.sort((a, b) => a.prog.left - b.prog.left);
- const best = locked[0];
+ const best = locked.find(x => x.skin.unlockDir === nextStepDir()) || locked[0];
  document.getElementById('nsc-title').textContent = 'До скина «' + best.skin.name + '» — ' + best.prog.left + ' тем';
  document.getElementById('nsc-sub').textContent = best.skin.unlockDir + ' • ' + best.prog.done + ' из ' + best.prog.total + ' (' + best.prog.pct + '%)';
  document.getElementById('nsc-bar-fill').style.width = best.prog.pct + '%';
@@ -3321,7 +3321,7 @@ function renderDailyCards() {
   if (!host) {
     host = document.createElement('div');
     host.id = 'daily-cards';
-    anchor.before(host);
+    document.querySelector('#tab-home .path-filter-bar').before(host);
   }
   const done = readStorage(REVIEW_KEY, '') === todayKey();
   const ready = getReviewQuestions().length > 0;
@@ -3451,7 +3451,7 @@ function renderQuizStep() {
           : '<button class="btn-primary" style="flex:1;min-width:160px;" type="button" onclick="closePlayer()">К дереву →</button>') +
           '<button class="btn-secondary" type="button" onclick="closePlayer()">Готово</button>';
       }
-    } else if ((state.completed || []).includes(ctx.id)) {
+    } else if (state.introDone || (state.completed || []).includes(ctx.id)) {
       const nextCourse = remaining[0];
       const doneNow = branchChain.totalAll - remaining.length;
       note = (isMod ? 'Модуль' : 'Марафон') + ' «' + chainTitle + '»: ' + doneNow + ' из ' + branchChain.totalAll + ' пройдено. Дальше — «' + nextCourse.title + '».';
@@ -3550,7 +3550,7 @@ function renderBossCard() {
     '<p class="daily-note">Испытание по всем темам ветки (по 2 вопроса с каждой темы). Ответь верно на 80% и получи скин направления.</p><div class="boss-grid">' +
     CORE_DIRS.map((d, i) => {
       const cnt = (COURSES || []).filter(c => c.dir === d).length;
-      return '<button type="button" class="boss-btn' + (wins.includes(d) ? ' won' : '') + '" onclick="startBranchBossQuiz(CORE_DIRS[' + i + '])">' + (wins.includes(d) ? '✓ ' : '') + esc((DIR_META[d] && DIR_META[d].short) || d) + ' <span style="opacity:.68;font-weight:700;">(' + cnt + ')</span></button>';
+      return '<button type="button" class="boss-btn' + (wins.includes(d) ? ' won' : '') + '" style="--c:' + (DIR_META[d] || {}).nodeBg + '" onclick="startBranchBossQuiz(CORE_DIRS[' + i + '])"><img src="./assets/skins/' + GUIDES[d] + '-full.webp" alt=""><span>' + (wins.includes(d) ? '✓ ' : '') + esc((DIR_META[d] && DIR_META[d].short) || d) + ' <span style="opacity:.68;font-weight:700;">(' + cnt + ')</span></span></button>';
     }).join('') +
     '</div></div>';
 }
